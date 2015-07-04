@@ -70,18 +70,18 @@ Here is the list of available fields:
 
 ```coffeescript
 module.exports =
-    name: "Free"
-    slug: "free"
+    name: 'Free'
+    slug: 'free'
     description: 'konnector description free'
-    vendorLink: "https://www.free.fr/"
+    vendorLink: 'https://www.free.fr/'
 
     models:
         Bill: Bill
 
     fields:
-        login: "text"
-        password: "password"
-        folderPath: "folder"
+        login: 'text'
+        password: 'password'
+        folderPath: 'folder'
 ```
 
 ##### Fetching logic
