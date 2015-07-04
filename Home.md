@@ -1,6 +1,5 @@
-Welcome to the Konnectors wiki!
+### How to build your own Konnector
 
+Adding a konnector don't require to masterize the full Cozy app stack. It only requires to be familiar with the asynchronous programming of Node.js. 
 
-### How to write a Konnector
-
-TODO
+All the logic will be contained in one file, so you don't need to understand the full architecture of the Konnector app. You just have to add your file the [Konnector folders](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors).
