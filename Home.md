@@ -47,7 +47,7 @@ Bill = cozydb.getModel 'Bill',
     fileId: String
 ```
 
-Here we declare a model through the americano module. You tell here which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
+Here we declare a model through the `cozydb` module. You tell here which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
 Once you build an instance from data fetched on your target website/API, you simply have to save it to store the data inside the Cozy.
 
 
