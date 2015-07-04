@@ -161,3 +161,22 @@ client.get path, (err, res, userse) ->
 ```
 
 #### Operation Layers
+
+```coffeescript
+fetcher.new()
+    .use(logIn)
+    .use(parsePage)
+    .use(filterExisting log, PhoneBill)
+    .use(saveDataAndFile log, PhoneBill, 'bouygues', ['facture'])
+    .use(linkBankOperation
+         log: log
+         model: Bill
+         identifier: 'bouyg'
+         minDateDelta: 4
+         maxDateDelta: 20
+         amountDelta: 0.1
+    )
+    .args(requiredFields, {}, {})
+    .fetch (err, fields, entries) ->
+         console.log entries
+```
