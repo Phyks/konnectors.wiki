@@ -86,5 +86,29 @@ module.exports =
 
 ##### Fetching logic
 
+The fetching is done through another field in your konnector. This field is called `fetch` and has a function as value. This function takes two parameters:
+
+* *requiredFields*: a JS object containing the value given by the user throuhg the fields he filled.
+* *callback*: the termination function to call when everything is finished.
+
+```coffeescript
+fetch: (requiredFields, callback) ->
+    login = requiredFields.login
+    password = requiredFields.password
+    folderPath = requiredFields.folderPath
+
+    log.info "Import started"
+    # Do stuff
+    log.info "Import finished"
+
+    callback err, "Here is the notification text."
+```
+
+Here you are free to operate in any way you want to scrap your data. In the following we'll give you an example of webpage scrapping and an example of API requesting. Finally we'll introduce you to the built-in data fetcher that will do most the work for you when it's about saving the scrapped data.
+
+
+#### Scrap a webpage
+
+#### Request an API
 
 #### Operation Layers
