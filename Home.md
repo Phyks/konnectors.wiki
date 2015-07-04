@@ -109,6 +109,45 @@ Here you are free to operate in any way you want to scrap your data. In the foll
 
 #### Scrap a webpage
 
+```coffeescript
+loginUrl = "https://subscribe.free.fr/login/login.pl"
+    billUrl = "https://adsl.free.fr/liste-factures.pl"
+
+    form =
+        "pass": requiredFields.password
+        "login": requiredFields.login
+
+    options =
+        method: 'POST'
+        form: form
+        jar: true
+        url: loginUrl
+
+    request options, (err, res, body) ->
+        url = "#{billUrl}?#{parameters}"
+        request.get url, (err, res, body) ->
+            $ = cheerio.load body
+            $('.pane li').each ->
+                amount = $($(this).find('strong').get(1)).html()
+                amount = amount.replace ' Euros', ''
+                amount = parseFloat amount
+
+                pdfUrl = $(this).find('.last a').attr 'href'
+                pdfUrl = "https://adsl.free.fr/#{pdfUrl}"
+                month = pdfUrl.split('&')[2].split('=')[1]
+                date = moment month, 'YYYYMM'
+            bill =
+                amount: amount
+                date: date
+                vendor: 'Free'
+
+            bill.pdfurl = pdfUrl if date.year() > 2011
+            bills.fetched.push bill
+```
+
+
 #### Request an API
 
+```coffeescript
+```
 #### Operation Layers
