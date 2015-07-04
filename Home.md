@@ -53,6 +53,35 @@ Once you build an instance from data fetched on your target website/API, you sim
 
 ##### Konnector description
 
+The konnector application needs a description of your Konnector. This description is composed of:
+
+* **name**: the displayed name of the Konnector.
+* **slug**: the slug of the konnector, its name without space and in lowercase.
+* **description**: a text describing the konnector.
+* **vendorLink**: the website of the vendor related to the konnector.
+* **models**: List of models used by the konnector (we just link previously declared models to the konnector).
+* **fields**: the list of field proposed to the user. That way the user can give required data to connect to the targer website/API on his behalf.
+
+Here is the list of available fields:
+
+* *text*: simple text field.
+* *password*: hidden text field.
+* *folderPath*: a selection box to chose a folder from the file application.
+```
+module.exports =
+    name: "Free"
+    slug: "free"
+    description: 'konnector description free'
+    vendorLink: "https://www.free.fr/"
+
+    models:
+        Bill: Bill
+
+    fields:
+        login: "text"
+        password: "password"
+        folderPath: "folder"
+
 ##### Fetching logic
 
 
