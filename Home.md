@@ -149,5 +149,15 @@ loginUrl = "https://subscribe.free.fr/login/login.pl"
 #### Request an API
 
 ```coffeescript
+client = requestJson.newClient 'https://api.github.com'
+
+username = requiredFields.login
+pass = requiredFields.password
+client.setBasicAuth username, pass
+
+path = "users/"
+client.get path, (err, res, userse) ->
+     console.log users  
 ```
+
 #### Operation Layers
