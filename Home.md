@@ -18,22 +18,37 @@ Like in any Node.js module you have to declare your external dependencies at the
 Example:
 
 ```coffeescript
-americano = require 'americano-cozy'
+cozydb = require 'cozydb'
 moment = require 'moment'
 requestApi = require 'request-json'
 request = require 'request'
 cheerio = require 'cheerio'
 ```
 
-Most common dependencies are listed in this example. Here is why this libs are useful for your konnector:
+Most common dependencies are listed in this example. Here is why these libs are useful for your konnector:
 
-* [americano-cozy](https://www.npmjs.com/package/americano-cozy) will allow you to declare your data models. It is mandatory
+* [cozydb](https://www.npmjs.com/package/americano-cozy) will allow you to declare your data models. It is mandatory
 * With [moment](http://momentjs.com/) you will manage date easily.
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
 * [request-json](https://www.npmjs.com/package/request-json) is a tool to query JSON-based API.
 * [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downlaoded html page like if you were using Jquery.
 
 ##### Data description (models)
+
+The second step is to describe the structure of the data you are going to store.
+
+Example:
+```coffeescript
+Bill = cozydb.getModel 'Bill',    
+    date: Date
+    vendor: String
+    type: {type: String, default: 'Internet'}
+    amount: Number
+    fileId: String
+```
+
+Here we declare a model through the americano module. We will tell which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
+
 
 ##### Konnector description
 
