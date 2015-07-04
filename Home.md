@@ -60,14 +60,15 @@ The konnector application needs a description of your Konnector. This descriptio
 * **description**: a text describing the konnector.
 * **vendorLink**: the website of the vendor related to the konnector.
 * **models**: List of models used by the konnector (we just link previously declared models to the konnector).
-* **fields**: the list of field proposed to the user. That way the user can give required data to connect to the targer website/API on his behalf.
+* **fields**: the list of field proposed to the user. That way the user can give required data to connect to the target website/API on his behalf.
 
 Here is the list of available fields:
 
 * *text*: simple text field.
 * *password*: hidden text field.
 * *folderPath*: a selection box to chose a folder from the file application.
-```
+
+```coffeescript
 module.exports =
     name: "Free"
     slug: "free"
@@ -81,6 +82,7 @@ module.exports =
         login: "text"
         password: "password"
         folderPath: "folder"
+```
 
 ##### Fetching logic
 
