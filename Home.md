@@ -31,7 +31,7 @@ Most common dependencies are listed in this example. Here is why these libs are 
 * With [moment](http://momentjs.com/) you will manage date easily.
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
 * [request-json](https://www.npmjs.com/package/request-json) is a tool to query JSON-based API.
-* [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downlaoded html page like if you were using Jquery.
+* [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downloaded html page like if you were using Jquery.
 
 ##### Data description (models)
 
@@ -47,7 +47,8 @@ Bill = cozydb.getModel 'Bill',
     fileId: String
 ```
 
-Here we declare a model through the americano module. We will tell which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
+Here we declare a model through the americano module. You tell here which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
+Once you build an instance from data fetched on your target website/API, you simply have to save it to store the data inside the Cozy.
 
 
 ##### Konnector description
