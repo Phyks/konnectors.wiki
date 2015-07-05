@@ -201,7 +201,7 @@ Here is an example:
 
 ```coffeescript
 # login layer we log in and save the session cookie in the request library.
-login = (requiredFields, bills, data, next) ->
+login = (requiredFields, entries, data, next) ->
     options =
          method: 'POST'
          jar: true
@@ -214,9 +214,9 @@ login = (requiredFields, bills, data, next) ->
           next()
           
 # Parse page layer: we parse the page and store the result in the bills field.
-parsePage = (requiredFields, bills, data, next) ->
+parsePage = (requiredFields, entries, data, next) ->
     url = "https://adsl.free.fr/liste-factures.pl"
-    bills.fetched = []
+    entries.fetched = []
     request.get url, (err, res, body) ->
 
         $ = cheerio.load body
@@ -226,7 +226,7 @@ parsePage = (requiredFields, bills, data, next) ->
             month = $(this).find('.date')
             date = moment month, 'YYYYMM'
 
-            bills.fetched.push new Bill
+            entries.fetched.push new Bill
                 date: date
                 amount: amount
                 vendor: 'Free'
@@ -235,7 +235,36 @@ parsePage = (requiredFields, bills, data, next) ->
 
 #### Common layers
 
+Common layers can be required from the lib directory. They act a little bit differently than other layers. When you require them you import a function that will generate the layer that will be used. You 
+
+```coffeescript
+filterExisting = require '../lib/filter_existing'
+saveDataAndFile = require '../lib/save_data_and_file'
+linkBankOperation = require '../lib/link_bank_operation'
+```
+
 **filterExisting**
+
+Action:
+It requires that the `entries` object has a `fetched` attribute which is an array of fetched data to save. It will build a `filtered` field which will be an array of data that will contain only data that are not currently stored in the database. It checks for data existenc through the data attribute.
+
+Parameters: 
+* `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
+* `model`: a model object to check for.
+
+Usage:
+```coffeescript
+.use(filterExisting log, Bill)
+```
+
+            .use(saveDataAndFile log, CodeBill, 'github', ['bill'])
+            .use(linkBankOperation
+                log: log
+                model: CodeBill
+                identifier: 'github'
+                dateDelta: 4
+                amountDelta: 5
+            )
 
 **saveDataAndFile**
 
