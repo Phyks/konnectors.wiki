@@ -173,6 +173,10 @@ client.get path, (err, res, userse) ->
 
 #### Operation Layers
 
+To avoid redundancy, we propose you an architectur for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as Express middlewares. All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
+
+That way we can reuse operation layers between konnector and avoid to rewrite always the same thing. See in the following example. Our konnector will create a fetcher object that will run all the operation layers described before. Each layer is a simple function. Only the logIn and the parsePage layer are specific to the current Konnector. All others are already written and can be used in other konnectors.
+
 ```coffeescript
 fetcher.new()
     .use(logIn)
