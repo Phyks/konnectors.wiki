@@ -245,27 +245,52 @@ linkBankOperation = require '../lib/link_bank_operation'
 
 **filterExisting**
 
-Action:
+*Action*
+
 It requires that the `entries` object has a `fetched` attribute which is an array of fetched data to save. It will build a `filtered` field which will be an array of data that will contain only data that are not currently stored in the database. It checks for data existenc through the data attribute.
 
-Parameters: 
+*Parameters*
+
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
 * `model`: a model object to check for.
 
-Usage:
+*Usage*
+
 ```coffeescript
 .use(filterExisting log, Bill)
 ```
 
-            .use(saveDataAndFile log, CodeBill, 'github', ['bill'])
+**saveDataAndFile**
+
+*Action*
+
+*Parameters*
+
+* `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
+* `model`: a model object to check for.
+
+*Usage*
+
+```coffeescript
+.use(saveDataAndFile log, Bill, 'github', ['bill'])
+```
+
+**linkBankOperation**
+
+
+*Action*
+
+
+*Parameters*
+
+* `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
+* `model`: a model object to check for.
+
+*Usage*
             .use(linkBankOperation
                 log: log
-                model: CodeBill
+                model: Bill
                 identifier: 'github'
                 dateDelta: 4
                 amountDelta: 5
             )
-
-**saveDataAndFile**
-
-**linkBankOperation**
