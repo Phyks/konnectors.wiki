@@ -264,10 +264,14 @@ It requires that the `entries` object has a `fetched` attribute which is an arra
 
 *Action*
 
+This layer will persist data as a Cozy document for each entries listed in the `filtered` field of the entries object. If a `pdfurl` field is set on the entry object. The pdf is downloaded and a file is created for the File application.
+
 *Parameters*
 
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
-* `model`: a model object to check for.
+* `model`: a model object used to save data.
+* `suffix`: added to filename
+* `tags`: to apply to created files
 
 *Usage*
 
