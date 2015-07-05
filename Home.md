@@ -109,21 +109,28 @@ Here you are free to operate in any way you want to scrap your data. In the foll
 
 #### Scrap a webpage
 
+Through the next example, we'll show you the basics of the web scrapping.
+
+The first step is login, like if you were the user. For that you must go to the target login page and activate your browser network watcher (ctrl+shift+Q in Firefox). Then simply login into your target website. You will see in the network watcher a POST query that performs the login action. So to allow your konnector to fetch user information you will have to mimic this request. The analyze of the network watcher will give you the target url for login and the required fields required. 
+Ex: For the Free website the login url is `https://subscribe.free.fr/login/login.pl` and the required fields are `pass` and `login`.
+
+With that information, you can now use the `request` library to send a POST request to the login page. Don't forget to activate the Cookie jar. That way `request` will store your sessions information.
+
 ```coffeescript
-loginUrl = "https://subscribe.free.fr/login/login.pl"
-    billUrl = "https://adsl.free.fr/liste-factures.pl"
+options =
+    method: 'POST'
+    jar: true
+    url: "https://subscribe.free.fr/login/login.pl"
+    form: 
+        pass: requiredFields.password
+        login: requiredFields.login
 
-    form =
-        "pass": requiredFields.password
-        "login": requiredFields.login
+request options, (err, res, body) ->
+     # Now we are logged in.
+```
 
-    options =
-        method: 'POST'
-        form: form
-        jar: true
-        url: loginUrl
-
-    request options, (err, res, body) ->
+```coffeescript
+billUrl = "https://adsl.free.fr/liste-factures.pl"
         url = "#{billUrl}?#{parameters}"
         request.get url, (err, res, body) ->
             $ = cheerio.load body
