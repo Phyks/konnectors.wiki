@@ -132,9 +132,8 @@ request options, (err, res, body) ->
 Once you are logged in you can fetch the page on the behalf of the user and parse it to grab his data. You will use `request` to fetch the page and `cheerio` to get the content of the part that interests you. Once again you will have to connect with your browser first. With the Inspector (ctrl+shift+C), you will see which part of the id and classes of the html tag of which the content should be extracted.
 
 ```coffeescript
-
 billsToSave = []
-"https://adsl.free.fr/liste-factures.pl"
+url = "https://adsl.free.fr/liste-factures.pl"
 request.get url, (err, res, body) ->
 
     $ = cheerio.load body
@@ -173,9 +172,9 @@ client.get path, (err, res, userse) ->
 
 #### Operation Layers
 
-To avoid redundancy, we propose you an architectur for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as Express middlewares. All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
+To avoid redundancy, we propose you an architecturz for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as Express middlewares. All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
 
-That way we can reuse operation layers between konnector and avoid to rewrite always the same thing. See in the following example. Our konnector will create a fetcher object that will run all the operation layers described before. Each layer is a simple function. Only the logIn and the parsePage layer are specific to the current Konnector. All others are already written and can be used in other konnectors.
+That way we can reuse operation layers between konnector and avoid to rewrite always the same thing. See in the following example. Our konnector will create a fetcher object that will run operation layers described before. Each layer is a simple function. Only the logIn and the parsePage layer are specific to the current Konnector. All others are already written and can be used in other konnectors.
 
 ```coffeescript
 fetcher.new()
@@ -195,3 +194,49 @@ fetcher.new()
     .fetch (err, fields, entries) ->
          console.log entries
 ```
+
+As you noticed the fetcher require initial arguments, they are always the same, just put `requiredFields, {}, {}` here. They are the arguments which will be passed to layers. Each layer will populate the two empty objects.
+
+Here is a simple example:
+
+```
+# login layer we log in and save the session cookie in the request library.
+login = (requiredFields, bills, data, next) ->
+    options =
+         method: 'POST'
+         jar: true
+         url: "https://subscribe.free.fr/login/login.pl"
+         form: 
+             pass: requiredFields.password
+             login: requiredFields.login
+
+     request options, (err, res, body) ->
+          next()
+          
+# Parse page layer: we parse the page and store the result in the bills field.
+parsePage = (requiredFields, bills, data, next) ->
+    url = "https://adsl.free.fr/liste-factures.pl"
+    bills.fetched = []
+    request.get url, (err, res, body) ->
+
+        $ = cheerio.load body
+        $('.pane li').each ->
+            amount = $($(this).find('strong').get(1)).html()
+            amount = parseFloat(amount.replace ' Euros', '')
+            month = $(this).find('.date')
+            date = moment month, 'YYYYMM'
+
+            bills.fetched.push new Bill
+                date: date
+                amount: amount
+                vendor: 'Free'
+            next()
+```
+
+##### Common layers
+
+**filterExisting**
+
+**saveDataAndFile**
+
+**linkBankOperation**
