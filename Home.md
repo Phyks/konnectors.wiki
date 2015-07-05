@@ -155,6 +155,10 @@ Once you're done with the parsing, you can save the bill data to database.
 
 #### Request an API
 
+If the target vendor did his job well, it provides an API. That makes really things simpler to fetch the user data. Now you need to refer to the vendor API documentation to see what you could do. Most of API are JSON-based. For this job we recommend the use of `request-json` which is better to request APIs than `request`.
+
+Many APIs simply requires a basic authentification. Here is an example to connect on Github that will show you how to set auth and query a page with the Github API.
+
 ```coffeescript
 client = requestJson.newClient 'https://api.github.com'
 
