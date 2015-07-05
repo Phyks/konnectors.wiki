@@ -129,29 +129,29 @@ request options, (err, res, body) ->
      # Now we are logged in.
 ```
 
+Once you are logged in you can fetch the page on the behalf of the user and parse it to grab his data. You will use `request` to fetch the page and `cheerio` to get the content of the part that interests you. Once again you will have to connect with your browser first. With the Inspector (ctrl+shift+C), you will see which part of the id and classes of the html tag of which the content should be extracted.
+
 ```coffeescript
-billUrl = "https://adsl.free.fr/liste-factures.pl"
-        url = "#{billUrl}?#{parameters}"
-        request.get url, (err, res, body) ->
-            $ = cheerio.load body
-            $('.pane li').each ->
-                amount = $($(this).find('strong').get(1)).html()
-                amount = amount.replace ' Euros', ''
-                amount = parseFloat amount
 
-                pdfUrl = $(this).find('.last a').attr 'href'
-                pdfUrl = "https://adsl.free.fr/#{pdfUrl}"
-                month = pdfUrl.split('&')[2].split('=')[1]
-                date = moment month, 'YYYYMM'
-            bill =
-                amount: amount
-                date: date
-                vendor: 'Free'
+billsToSave = []
+"https://adsl.free.fr/liste-factures.pl"
+request.get url, (err, res, body) ->
 
-            bill.pdfurl = pdfUrl if date.year() > 2011
-            bills.fetched.push bill
+    $ = cheerio.load body
+    $('.pane li').each ->
+         amount = $($(this).find('strong').get(1)).html()
+         amount = parseFloat(amount.replace ' Euros', '')
+
+         month = $(this).find('.date')
+         date = moment month, 'YYYYMM'
+
+         billsToSave.push new Bill
+             date: date
+             amount: amount
+             vendor: 'Free'
 ```
 
+Once you're done with the parsing, you can save the bill data to database.
 
 #### Request an API
 
