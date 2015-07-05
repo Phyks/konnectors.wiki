@@ -197,9 +197,9 @@ fetcher.new()
 
 As you noticed the fetcher require initial arguments, they are always the same, just put `requiredFields, {}, {}` here. They are the arguments which will be passed to layers. Each layer will populate the two empty objects.
 
-Here is a simple example:
+Here is an example:
 
-```
+```coffeescript
 # login layer we log in and save the session cookie in the request library.
 login = (requiredFields, bills, data, next) ->
     options =
@@ -233,7 +233,7 @@ parsePage = (requiredFields, bills, data, next) ->
             next()
 ```
 
-##### Common layers
+#### Common layers
 
 **filterExisting**
 
