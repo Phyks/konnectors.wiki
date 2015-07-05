@@ -284,17 +284,33 @@ This layer will persist data as a Cozy document for each entries listed in the `
 
 *Action*
 
+This layer has sense only for bill data.
+
+It takes entries stored in the `fetched` field of the `entries` object. Then for each entry it will look for an operation that could match this entry. Once found, it attachs a binary to the bank operation. It's the same binary that is attached to the corresponding file object. 
+
+The criterias to find a matching operation 
+are:
+
+* Operation label should contains identifier given in parameter.
+* The data should be between (bill data - dateDelta) and (bill date + dateDelta). Where dateDelta is given as a parameter and is in days.
+* The amount should be between (bill amount - amountDelta) and (bill amount + amountDelta). Where amountDelta is given as a parameter.
 
 *Parameters*
 
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
 * `model`: a model object to check for.
+* `identifier`: a string to look for in the operation label
+* `dateDelta`: the number of day allowed between the bank operation date and the bill date.
+* `amountDelta`: the difference between the bank operation amount and the bill amount (useful when the currency is not the same).
 
 *Usage*
-            .use(linkBankOperation
-                log: log
-                model: Bill
-                identifier: 'github'
-                dateDelta: 4
-                amountDelta: 5
-            )
+
+```coffeescript
+.use(linkBankOperation
+    log: log
+    model: Bill
+    identifier: 'github'
+    dateDelta: 4
+    amountDelta: 5
+)
+```
