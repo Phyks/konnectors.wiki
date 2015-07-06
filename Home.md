@@ -7,7 +7,8 @@ Adding a konnector doesn't require to understand the full Cozy app architecture.
 All the logic will be contained in one file. To add your konnector, you have to add this file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). 
 Let's say you want to submit a Digital Ocean konnector, you will just need to add a `digital_ocean.coffee` file to that folder.
 
-Your file should follow a specific structure. A konnector is divided in 4 parts: dependency declaration, data description (models), konnector description and fetching logic. In the following we'll explain you what to put in this four parts.
+Your file should follow a specific structure to work properly. 
+A konnector file is divided in 4 parts: dependency declaration, data description (models), konnector description and fetching logic. In the following we'll explain you what to put in this four parts.
 
 #### File Structure
 
