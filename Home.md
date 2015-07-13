@@ -63,7 +63,7 @@ The application needs a description of your Konnector. This description is compo
 * **description**: a text describing the konnector.
 * **vendorLink**: the website of the vendor related to the konnector.
 * **models**: List of models used by the konnector (we just link previously declared models to the konnector).
-* **fields**: the list of field proposed to the user. That way the user can give required data to connect to the target website/API on his behalf.
+* **fields**: the list of field proposed to the user. That way the user can give required data to allow Konnector to connect to the target website/API on the user behalf.
 
 Here is the list of available fields:
 
