@@ -4,7 +4,7 @@
 
 First, let me explain you what is a Konnector. It's a piece of software to fetch your data from a vendor website or API. That data are stored in your Cozy with the aim to be reused by other applications. Data are stored as records in the database. Data as PDF files can be downloaded too. They will appear in your Files application.
 
-Adding a konnector doesn't require to understand the full Cozy app architecture. It only needs to be familiar with the asynchronous programming of Node.js. 
+Adding a konnector doesn't require to understand the full Cozy app architecture. You only need to be familiar with the asynchronous programming of Node.js. 
 
 All the logic will be contained in one file. To add your konnector, you have to add this file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). 
 Let's say you want to submit a Digital Ocean konnector, you will just need to add a `digital_ocean.coffee` file to that folder.
