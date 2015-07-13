@@ -30,7 +30,7 @@ cheerio = require 'cheerio'
 
 Most common dependencies are listed in this example. Here is why these libs are useful for your konnector:
 
-* [cozydb](https://www.npmjs.com/package/americano-cozy) will allow you to declare your data models. It is mandatory
+* [cozydb](https://www.npmjs.com/package/americano-cozy) will allow you to declare your data models. It's mandatory.
 * With [moment](http://momentjs.com/) you will manage date easily.
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
 * [request-json](https://www.npmjs.com/package/request-json) is a tool to query JSON-based API.
