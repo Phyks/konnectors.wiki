@@ -56,7 +56,7 @@ Once you build an instance from data fetched on your target website/API, you sim
 
 ##### Konnector description
 
-The konnector application needs a description of your Konnector. This description is composed of:
+The application needs a description of your Konnector. This description is composed of:
 
 * **name**: the displayed name of the Konnector.
 * **slug**: the slug of the konnector, its name without space and in lowercase.
