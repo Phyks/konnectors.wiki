@@ -2,7 +2,9 @@
 
 #### Introduction
 
-First, let's explain what is a Konnector. It's a piece of software to fetch your data from a vendor website or API. It's useful when you want to retrieve information like your sleep activity, your phone bills or your last tweets. 
+First, let's explain what is a Konnector. It's a piece of software to fetch your data from a vendor website or API. It's useful when you want to retrieve information like your sleep activity, your phone bills or your last tweets.
+
+[List of currently available data types]
 
 Fetched data are stored in your Cozy with the aim to be reused by other applications. Data are stored as records in the database. Data provided as PDF files (like bills) can be downloaded too. They will appear in your Files application like any file.
 
