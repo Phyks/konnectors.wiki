@@ -2,7 +2,9 @@
 
 #### Introduction
 
-First, let me explain you what is a Konnector. It's a piece of software to fetch your data from a vendor website or API. That data are stored in your Cozy with the aim to be reused by other applications. Data are stored as records in the database. Data as PDF files can be downloaded too. They will appear in your Files application.
+First, let's explain what is a Konnector. It's a piece of software to fetch your data from a vendor website or API. It's useful when you want to retrieve information like your sleep activity, your phone bills or your last tweets. 
+
+Fetched data are stored in your Cozy with the aim to be reused by other applications. Data are stored as records in the database. Data provided as PDF files (like bills) can be downloaded too. They will appear in your Files application like any file.
 
 Adding a konnector doesn't require to understand the full Cozy app architecture. You only need to be familiar with the asynchronous programming of Node.js. 
 
@@ -10,7 +12,14 @@ All the logic will be contained in one file. To add your konnector, you have to 
 Let's say you want to submit a Digital Ocean konnector, you will just need to add a `digital_ocean.coffee` file to that folder.
 
 Your file should follow a specific structure to work properly. 
-A konnector file is divided in 4 parts: dependency declaration, data description (models), konnector description and fetching logic. In the following we'll explain you what to put in this four parts.
+A konnector file is divided in 4 parts: 
+
+* dependency declaration
+* data description (models)
+* konnector description 
+* fetching logic. 
+
+In the following we'll explain you what to put in this four parts.
 
 #### File Structure
 
@@ -28,7 +37,7 @@ request = require 'request'
 cheerio = require 'cheerio'
 ```
 
-Most common dependencies are listed in this example. Here is why these libs are useful for your konnector:
+Dependencies listed above are the most commonly used. Here is why these libs are interesting for your konnector:
 
 * [cozydb](https://www.npmjs.com/package/americano-cozy) will allow you to declare your data models. It's mandatory.
 * With [moment](http://momentjs.com/) you will manage date easily.
@@ -51,12 +60,23 @@ Bill = cozydb.getModel 'Bill',
 ```
 
 Here we declare a model through the `cozydb` module. You tell here which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
-Once you build an instance from data fetched on your target website/API, you simply have to save it to store the data inside the Cozy.
+Once you build an instance from data fetched on your target website/API, you have to create new model instances. Then you can save each model to store the data inside the Cozy. The best way for that is to use the `.create` at the class level.
+
+```coffeescript
+bill = 
+    date: moment '01-02-2015'
+    vendor: 'Free'
+    amount: 20.0
+
+Bill.create bill, (err) ->
+    if not err
+        console.log 'Bill created'
+```
 
 
 ##### Konnector description
 
-The application needs a description of your Konnector. This description is composed of:
+The application needs a description for your Konnector. This description is composed of:
 
 * **name**: the displayed name of the Konnector.
 * **slug**: the slug of the konnector, its name without space and in lowercase.
@@ -69,7 +89,7 @@ Here is the list of available fields:
 
 * *text*: simple text field.
 * *password*: hidden text field.
-* *folderPath*: a selection box to chose a folder from the file application.
+* *folderPath*: a selection box to chose a folder from the file application (required to save downloaded files).
 
 ```coffeescript
 module.exports =
@@ -91,7 +111,7 @@ module.exports =
 
 The fetching is done through another field in your konnector. This field is called `fetch` and has a function as value. This function takes two parameters:
 
-* *requiredFields*: a JS object containing the value given by the user throuhg the fields he filled.
+* *requiredFields*: a JS object containing the value given by the user via the fields from the form displayed to him.
 * *callback*: the termination function to call when everything is finished.
 
 ```coffeescript
@@ -107,17 +127,17 @@ fetch: (requiredFields, callback) ->
     callback err, "Here is the notification text."
 ```
 
-Here you are free to operate in any way you want to scrap your data. In the following we'll give you an example of webpage scrapping and an example of API requesting. Finally we'll introduce you to the built-in data fetcher that will do most the work for you when it's about saving the scrapped data.
+Here you are free to operate in any way you want to scrap your data. In the following we'll give you an example of webpage scrapping and an example of API requesting. Finally we'll introduce you to the built-in data fetcher that will help you with helper to scrap or retrieve data.
 
 
 #### Scrap a webpage
 
-Through the next example, we'll show you the basics of the web scrapping.
+Through the next example, we'll show you the basics of web scrapping.
 
-The first step is login, like if you were the user. For that you must go to the target login page and activate your browser network watcher (ctrl+shift+Q in Firefox). Then simply login into your target website. You will see in the network watcher a POST query that performs the login action. So to allow your konnector to fetch user information you will have to mimic this request. The analyze of the network watcher will give you the target url for login and the required fields required. 
+The first step is to login like if you were the user. For that you must go to the target login page and activate your browser network watcher (ctrl+shift+Q in Firefox). Then simply login into your target website. You will see in the network watcher query list a POST query that performs the login action. So to allow your konnector to fetch user information you will have to mimic this request. The analyze of the network watcher will give you the target url for login and the required fields required. 
 Ex: For the Free website the login url is `https://subscribe.free.fr/login/login.pl` and the required fields are `pass` and `login`.
 
-With that information, you can now use the `request` library to send a POST request to the login page. Don't forget to activate the Cookie jar. That way `request` will store your sessions information.
+With that information, you can now use the `request` library to send a POST request to the login page. Don't forget to activate the cookie jar. It's an option that makes `request` store session information.
 
 ```coffeescript
 options =
@@ -140,8 +160,8 @@ url = "https://adsl.free.fr/liste-factures.pl"
 request.get url, (err, res, body) ->
 
     $ = cheerio.load body
-    $('.pane li').each ->
-         amount = $($(this).find('strong').get(1)).html()
+    $('.pane li.bill-line').each ->
+         amount = $('.amount').html()
          amount = parseFloat(amount.replace ' Euros', '')
 
          month = $(this).find('.date')
@@ -157,7 +177,7 @@ Once you're done with the parsing, you can save the bill data to database.
 
 #### Request an API
 
-If the target vendor did his job well, it provides an API. That makes really things simpler to fetch the user data. Now you need to refer to the vendor API documentation to see what you could do. Most of API are JSON-based. For this job we recommend the use of `request-json` which is better to request APIs than `request`.
+If the target vendor did his job well, it provides an API. This makes things simpler to fetch the user data. Now you need to refer to the vendor API documentation to see what you could do. Most of API are JSON-based. For this job we recommend the use of `request-json` which is better to request APIs than `request`.
 
 Many APIs simply requires a basic authentification. Here is an example to connect on Github that will show you how to set auth and query a page with the Github API.
 
@@ -175,7 +195,7 @@ client.get path, (err, res, userse) ->
 
 #### Operation Layers
 
-To avoid redundancy, we propose you an architecturz for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as Express middlewares. All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
+We propose you an architecture for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as [Express middlewares](http://expressjs.com/guide/using-middleware.html). All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
 
 That way we can reuse operation layers between konnector and avoid to rewrite always the same thing. See in the following example. Our konnector will create a fetcher object that will run operation layers described before. Each layer is a simple function. Only the logIn and the parsePage layer are specific to the current Konnector. All others are already written and can be used in other konnectors.
 
@@ -250,7 +270,7 @@ linkBankOperation = require '../lib/link_bank_operation'
 
 *Action*
 
-It requires that the `entries` object has a `fetched` attribute which is an array of fetched data to save. It will build a `filtered` field which will be an array of data that will contain only data that are not currently stored in the database. It checks for data existenc through the data attribute.
+It requires that the `entries` object has a `fetched` attribute which is an array of fetched data to save. It will build a `filtered` field which will be an array of data that will contain only data that are not currently stored in the database. It checks for data existence through the data attribute.
 
 *Parameters*
 
