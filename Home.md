@@ -53,6 +53,9 @@ The second step is to describe the structure of the data you are going to store.
 
 Example:
 ```coffeescript
+# NB: this model is written here as example. If you want to declare bills,
+# it's better if you use pre-defined model.
+# Ex: Bill = require '../models/bill'
 Bill = cozydb.getModel 'Bill',    
     date: Date
     vendor: String
