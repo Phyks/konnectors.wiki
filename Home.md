@@ -54,7 +54,7 @@ The second step is to describe the structure of the data you are going to store.
 Example:
 ```coffeescript
 # NB: this model is written here as example. If you want to declare bills,
-# it's better if you use pre-defined model.
+# it's better if you use a pre-defined model.
 # Ex: Bill = require '../models/bill'
 Bill = cozydb.getModel 'Bill',    
     date: Date
@@ -170,7 +170,7 @@ request.get url, (err, res, body) ->
          amount = parseFloat(amount.replace ' Euros', '')
 
          month = $(this).find('.date')
-         date = moment month, 'YYYYMM'
+         date = moment month.html(), 'YYYYMM'
 
          billsToSave.push new Bill
              date: date
