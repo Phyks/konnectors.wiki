@@ -330,7 +330,7 @@ are:
 * `model`: a model object to check for.
 * `identifier`: a string to look for in the operation label (case insensitive: the layer will automatically set it to lowercase).
 * `dateDelta`: the number of days allowed between the bank operation date and the bill date  (15 by default). 
-* `amountDelta`: the difference between the bank operation amount and the bill amount (useful when the currency is not the same or to include small variations due to extra charges) (0 by default).
+* `amountDelta`: the difference between the bank operation amount and the bill amount (useful when the currency is not the same) (0 by default).
 
 *Usage*
 
