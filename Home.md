@@ -299,7 +299,7 @@ This layer will persist data as a Cozy document for each entries listed in the `
 
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
 * `model`: a model object used to save data.
-* `suffix`: added to filename
+* `suffix`: added to filename. This allows you to omit the "vendor" property on your bill object.
 * `tags`: to apply to created files
 
 *Usage*
