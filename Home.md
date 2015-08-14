@@ -73,6 +73,7 @@ bill =
     vendor: 'Free'
     amount: 20.0
 
+# It's just here as an example: the saveDataAndFile layer will automatically do this for you
 Bill.create bill, (err) ->
     if not err
         console.log 'Bill created'
