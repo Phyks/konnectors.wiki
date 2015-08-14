@@ -329,7 +329,7 @@ are:
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
 * `model`: a model object to check for.
 * `identifier`: a string to look for in the operation label
-* `dateDelta`: the number of day allowed between the bank operation date and the bill date.
+* `dateDelta`: the number of days allowed between the bank operation date and the bill date.
 * `amountDelta`: the difference between the bank operation amount and the bill amount (useful when the currency is not the same).
 
 *Usage*
