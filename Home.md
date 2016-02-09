@@ -118,7 +118,7 @@ module.exports =
 The fetching is done through another field in your konnector. This field is called `fetch` and has a function as value. This function takes two parameters:
 
 * *requiredFields*: a JS object containing the value given by the user via the fields from the form displayed to him.
-* *callback*: the termination function to call when everything is finished.
+* *callback*: the termination function to call when everything is finished. It expects two arguments: a localization key for an error message (or an error object with a `message` field equal to the localization key) and a localization key to display a notification in cozy's user interface if successful.
 
 ```coffeescript
 fetch: (requiredFields, callback) ->
@@ -130,7 +130,7 @@ fetch: (requiredFields, callback) ->
     # Do stuff
     log.info "Import finished"
 
-    callback err, "Here is the notification text."
+    callback err, "notification.myKonnector"
 ```
 
 Here you are free to operate in any way you want to scrap your data. In the following we'll give you an example of webpage scrapping and an example of API requesting. Finally we'll introduce you to the built-in data fetcher that will help you with helper to scrap or retrieve data.
