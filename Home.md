@@ -92,12 +92,15 @@ The application needs a description for your Konnector. This description is comp
 * **vendorLink**: the website of the vendor related to the konnector.
 * **models**: List of models used by the konnector (we just link previously declared models to the konnector).
 * **fields**: the list of field proposed to the user. That way the user can give required data to allow Konnector to connect to the target website/API on the user behalf.
+* **fetchOperations**: List of operations to perform to fetch data on the target website.
 
-Here is the list of available fields:
+*List of available fields*
 
 * *text*: simple text field.
 * *password*: hidden text field.
 * *folderPath*: a selection box to chose a folder from the file application (required to save downloaded files).
+
+*Example*
 
 The connector description require to use the `base_konnector` module:
 
@@ -116,27 +119,68 @@ module.exports = require('../lib/base_konnector').createNew({
 });
 ```
 
-##### Fetching logic
+##### Fetching logic and Operation Layers
 
-The fetching is done through another field in your konnector. This field is called `fetch` and has a function as value. This function takes two parameters:
 
-* *requiredFields*: a JS object containing the value given by the user via the fields from the form displayed to him.
-* *callback*: the termination function to call when everything is finished. It expects two arguments: a localization key for an error message (or an error object with a `message` field equal to the localization key) and a localization key to display a notification in cozy's user interface if successful.
+We propose you an architecture for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as [Express middlewares](http://expressjs.com/guide/using-middleware.html). All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
+
+That way we can reuse operation layers between konnector and avoid to rewrite always the same thing. See in the following example. Our konnector will create a fetcher object that will run operation layers described before. Each layer is a simple function. Only the logIn and the parsePage layer are specific to the current Konnector. All others are already written and can be used in other konnectors.
 
 ```coffeescript
-fetch: (requiredFields, callback) ->
-    login = requiredFields.login
-    password = requiredFields.password
-    folderPath = requiredFields.folderPath
-
-    log.info "Import started"
-    # Do stuff
-    log.info "Import finished"
-
-    callback err, "notification.myKonnector"
+  fetchOperations: [
+    logIn,
+    parsePage,
+    filterExisting(log, PhoneBill),
+    saveDataAndFile(log, PhoneBill, 'bouygues', ['facture']),
+    linkBankOperation({
+      log: log,
+      model: Bill,
+      identifier: 'bouyg',
+      minDateDelta: 4,
+      maxDateDelta: 20,
+      amountDelta: 0.1
+    })
+  ]
 ```
 
-Here you are free to operate in any way you want to scrap your data. In the following we'll give you an example of webpage scrapping and an example of API requesting. Finally we'll introduce you to the built-in data fetcher that will help you with helper to scrap or retrieve data.
+As you noticed the fetcher require initial arguments, they are always the same, just put `requiredFields, {}, {}` here. They are the arguments which will be passed to layers. Each layer will populate the two empty objects.
+
+Here is an example:
+
+```coffeescript
+# login layer we log in and save the session cookie in the request library.
+login = (requiredFields, entries, data, next) ->
+    options =
+         method: 'POST'
+         jar: true
+         url: "https://subscribe.free.fr/login/login.pl"
+         form: 
+             pass: requiredFields.password
+             login: requiredFields.login
+
+     request options, (err, res, body) ->
+          next()
+          
+# Parse page layer: we parse the page and store the result in the bills field.
+parsePage = (requiredFields, entries, data, next) ->
+    url = "https://adsl.free.fr/liste-factures.pl"
+    entries.fetched = []
+    request.get url, (err, res, body) ->
+
+        $ = cheerio.load body
+        $('.pane li').each ->
+            amount = $($(this).find('strong').get(1)).html()
+            amount = parseFloat(amount.replace ' Euros', '')
+            month = $(this).find('.date')
+            date = moment month, 'YYYYMM'
+
+            entries.fetched.push new Bill
+                date: date
+                amount: amount
+                vendor: 'Free'
+            next()
+```
+
 
 
 #### Scrap a webpage
@@ -204,66 +248,6 @@ client.get path, (err, res, userse) ->
 
 #### Operation Layers
 
-We propose you an architecture for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as [Express middlewares](http://expressjs.com/guide/using-middleware.html). All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
-
-That way we can reuse operation layers between konnector and avoid to rewrite always the same thing. See in the following example. Our konnector will create a fetcher object that will run operation layers described before. Each layer is a simple function. Only the logIn and the parsePage layer are specific to the current Konnector. All others are already written and can be used in other konnectors.
-
-```coffeescript
-fetcher.new()
-    .use(logIn)
-    .use(parsePage)
-    .use(filterExisting log, PhoneBill)
-    .use(saveDataAndFile log, PhoneBill, 'bouygues', ['facture'])
-    .use(linkBankOperation
-         log: log
-         model: Bill
-         identifier: 'bouyg'
-         minDateDelta: 4
-         maxDateDelta: 20
-         amountDelta: 0.1
-    )
-    .args(requiredFields, {}, {})
-    .fetch (err, fields, entries) ->
-         console.log entries
-```
-
-As you noticed the fetcher require initial arguments, they are always the same, just put `requiredFields, {}, {}` here. They are the arguments which will be passed to layers. Each layer will populate the two empty objects.
-
-Here is an example:
-
-```coffeescript
-# login layer we log in and save the session cookie in the request library.
-login = (requiredFields, entries, data, next) ->
-    options =
-         method: 'POST'
-         jar: true
-         url: "https://subscribe.free.fr/login/login.pl"
-         form: 
-             pass: requiredFields.password
-             login: requiredFields.login
-
-     request options, (err, res, body) ->
-          next()
-          
-# Parse page layer: we parse the page and store the result in the bills field.
-parsePage = (requiredFields, entries, data, next) ->
-    url = "https://adsl.free.fr/liste-factures.pl"
-    entries.fetched = []
-    request.get url, (err, res, body) ->
-
-        $ = cheerio.load body
-        $('.pane li').each ->
-            amount = $($(this).find('strong').get(1)).html()
-            amount = parseFloat(amount.replace ' Euros', '')
-            month = $(this).find('.date')
-            date = moment month, 'YYYYMM'
-
-            entries.fetched.push new Bill
-                date: date
-                amount: amount
-                vendor: 'Free'
-            next()
-```
 
 #### Common layers
 
