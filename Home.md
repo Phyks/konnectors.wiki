@@ -69,16 +69,18 @@ Here we declare a model through the `cozydb` module. You tell here which field c
 Once you build an instance from data fetched on your target website/API, you have to create new model instances. Then you can save each model to store the data inside the Cozy. The best way for that is to use the `.create` at the class level.
 
 ```coffeescript
-bill = {
+var bill = {
     date: moment '01-02-2015',
     vendor: 'Free',
     amount: 20.0
-}
+};
 
-# It's just here as an example: the saveDataAndFile layer will automatically do this for you
-Bill.create bill, (err) ->
-    if not err
-        console.log 'Bill created'
+// It's just here as an example: the saveDataAndFile layer will automatically do this for you
+Bill.create(bill, function (err) {
+    if (!err) {
+        console.log('Bill created');
+    };
+});
 ```
 
 
@@ -87,8 +89,6 @@ Bill.create bill, (err) ->
 The application needs a description for your Konnector. This description is composed of:
 
 * **name**: the displayed name of the Konnector.
-* **slug**: the slug of the konnector, its name without space and in lowercase.
-* **description**: a text describing the konnector.
 * **vendorLink**: the website of the vendor related to the konnector.
 * **models**: List of models used by the konnector (we just link previously declared models to the konnector).
 * **fields**: the list of field proposed to the user. That way the user can give required data to allow Konnector to connect to the target website/API on the user behalf.
@@ -99,20 +99,21 @@ Here is the list of available fields:
 * *password*: hidden text field.
 * *folderPath*: a selection box to chose a folder from the file application (required to save downloaded files).
 
-```coffeescript
-module.exports =
-    name: 'Free'
-    slug: 'free'
-    description: 'konnector description free'
-    vendorLink: 'https://www.free.fr/'
+The connector description require to use the `base_konnector` module:
 
-    models:
-        Bill: Bill
+```javascript
+module.exports = require('../lib/base_konnector').createNew({
+    name: 'Digital Ocean',
+    vendorLink: 'https://www.digitalocean.com/',
 
-    fields:
-        login: 'text'
-        password: 'password'
+    models: [Bill],
+
+    fields: {
+        login: 'text',
+        password: 'password',
         folderPath: 'folder'
+    } 
+});
 ```
 
 ##### Fetching logic
