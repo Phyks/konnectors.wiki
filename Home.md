@@ -269,10 +269,10 @@ parsePage = (requiredFields, entries, data, next) ->
 
 Common layers can be required from the lib directory. They act a little bit differently than other layers. When you require them you import a function that will generate the layer that will be used. You 
 
-```coffeescript
-filterExisting = require '../lib/filter_existing'
-saveDataAndFile = require '../lib/save_data_and_file'
-linkBankOperation = require '../lib/link_bank_operation'
+```javascript
+var filterExisting = require('../lib/filter_existing');
+var saveDataAndFile = require('../lib/save_data_and_file');
+var linkBankOperation = require('../lib/link_bank_operation');
 ```
 
 **filterExisting**
@@ -288,8 +288,8 @@ It requires that the `entries` object has a `fetched` attribute which is an arra
 
 *Usage*
 
-```coffeescript
-.use(filterExisting log, Bill)
+```javascript
+filterExisting(log, Bill)
 ```
 
 **saveDataAndFile**
@@ -307,8 +307,8 @@ This layer will persist data as a Cozy document for each entries listed in the `
 
 *Usage*
 
-```coffeescript
-.use(saveDataAndFile log, Bill, 'github', ['bill'])
+```javascript
+saveDataAndFile(log, Bill, 'github', ['bill']))
 ```
 
 **linkBankOperation**
@@ -316,7 +316,7 @@ This layer will persist data as a Cozy document for each entries listed in the `
 
 *Action*
 
-This layer has sense only for bill data.
+This layer makes sense only for bill data.
 
 It takes entries stored in the `fetched` field of the `entries` object. Then for each entry it will look for an operation that could match this entry. Once found, it attachs a binary to the bank operation. It's the same binary that is attached to the corresponding file object. 
 
@@ -337,12 +337,12 @@ are:
 
 *Usage*
 
-```coffeescript
-.use(linkBankOperation
-    log: log
-    model: Bill
-    identifier: 'github'
-    dateDelta: 4
+```javascript
+linkBankOperation({
+    log: log,
+    model: Bill,
+    identifier: 'github',
+    dateDelta: 4,
     amountDelta: 5
-)
+})
 ```
