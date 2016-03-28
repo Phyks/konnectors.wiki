@@ -116,51 +116,56 @@ module.exports = require('../lib/base_konnector').createNew({
         password: 'password',
         folderPath: 'folder'
     } 
+
+    fetchOperations: [
+      // This part is described below.
+    ]
 });
 ```
 
-##### Fetching logic and Operation Layers
+#### Fetching logic and Operation Layers
 
 
 We propose you an architecture for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as [Express middlewares](http://expressjs.com/guide/using-middleware.html). All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
 
 That way we can reuse operation layers between konnector and avoid to rewrite always the same thing. See in the following example. Our konnector will create a fetcher object that will run operation layers described before. Each layer is a simple function. Only the logIn and the parsePage layer are specific to the current Konnector. All others are already written and can be used in other konnectors.
 
-```coffeescript
+```javascript
   fetchOperations: [
     logIn,
     parsePage,
-    filterExisting(log, PhoneBill),
-    saveDataAndFile(log, PhoneBill, 'bouygues', ['facture']),
-    linkBankOperation({
-      log: log,
-      model: Bill,
-      identifier: 'bouyg',
-      minDateDelta: 4,
-      maxDateDelta: 20,
-      amountDelta: 0.1
-    })
+    saveData
   ]
 ```
 
-As you noticed the fetcher require initial arguments, they are always the same, just put `requiredFields, {}, {}` here. They are the arguments which will be passed to layers. Each layer will populate the two empty objects.
+`login`, `parsePage` and `saveData` are function that you need to write yourself. They will contain the action to perform to retrieve data and save them into the Cozy. Each function, considered as operation layers, must follow the same behavior:
 
-Here is an example:
+* It keeps the same signature with following arguments:
+    * *requiredFields*: Values given by the user for each fileds listed in the description.
+    * *entries*: Object to store information related to entries to store into the cozy. This object is passed through all operation layers.
+    * *data*: Object to store raw information retrieved from the target website. This object is passed through all operation layers.
+    * *next*: The function to call when it's time to call the next layer. 
 
-```coffeescript
+Example of operation layer implentation:
+
+```javascript
 # login layer we log in and save the session cookie in the request library.
-login = (requiredFields, entries, data, next) ->
-    options =
-         method: 'POST'
-         jar: true
-         url: "https://subscribe.free.fr/login/login.pl"
-         form: 
-             pass: requiredFields.password
-             login: requiredFields.login
+function logIn (requiredFields, entries, data, next) {
+    options = {
+       method: 'POST',
+       jar: true,
+       url: "https://subscribe.free.fr/login/login.pl",
+       form: {
+           pass: requiredFields.password,
+           login: requiredFields.login
+       }
+     }
+     request(options, function (err, res, body) {
+       data.body = body;
+       next();
+     });
+}
 
-     request options, (err, res, body) ->
-          next()
-          
 # Parse page layer: we parse the page and store the result in the bills field.
 parsePage = (requiredFields, entries, data, next) ->
     url = "https://adsl.free.fr/liste-factures.pl"
@@ -245,9 +250,6 @@ path = "users/"
 client.get path, (err, res, userse) ->
      console.log users  
 ```
-
-#### Operation Layers
-
 
 #### Common layers
 
