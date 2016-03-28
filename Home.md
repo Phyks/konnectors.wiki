@@ -68,7 +68,7 @@ var Bill = cozydb.getModel('Bill', {
 Here we declare a model through the `cozydb` module. You tell here which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
 Once you build an instance from data fetched on your target website/API, you have to create new model instances. Then you can save each model to store the data inside the Cozy. The best way for that is to use the `.create` at the class level.
 
-```coffeescript
+```javascript
 var bill = {
     date: moment '01-02-2015',
     vendor: 'Free',
