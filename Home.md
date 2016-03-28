@@ -151,7 +151,7 @@ That way we can reuse operation layers between konnector and avoid to rewrite al
 Example of operation layer implementation:
 
 ```javascript
-# login layer we log in and save the session cookie in the request library.
+// login layer we log in and save the session cookie in the request library.
 function logIn (requiredFields, entries, data, next) {
     options = {
        method: 'POST',
@@ -163,13 +163,13 @@ function logIn (requiredFields, entries, data, next) {
        }
      }
      request(options, function (err, res, body) {
-       // Request stores session cookie in RAM. So now, we can request the website like we are logged in.
+       // Request stores session cookie in RAM. So now, we can request 
+       // the website like we are logged in.
        next();
      });
 }
 
-# Parse page layer: we parse the page and store the result in the entries field.
-
+// Parse page layer: we parse the page and store the result in the entries field.
 function parsePage (requiredFields, entries, data, next) {
   url = "https://adsl.free.fr/liste-factures.pl";
   entries.fetched = [];
@@ -181,7 +181,7 @@ function parsePage (requiredFields, entries, data, next) {
       var month = $(this).find('.date');
       var date = moment(month, 'YYYYMM');
 
-      entries.fetched.push(new Bill({
+      entries.fetched.push({
         date: date
         amount: amount
         vendor: 'Free'
@@ -189,51 +189,62 @@ function parsePage (requiredFields, entries, data, next) {
       next();
     });
 }
+
+// Save data to the Cozy.
+function saveData (requiredFields, entries, data, next) {
+    async.eachSeries(entries.fetched, function (bill, callback) {
+       Bill.create(bill, callback);
+    }, next);
+}
 ```
-
-
 
 #### Scrap a webpage
 
-Through the next example, we'll show you the basics of web scrapping.
+Now that you understand better how the konnector architecture works, we'll explain better the basics of web scrapping.
 
 The first step is to login like if you were the user. For that you must go to the target login page and activate your browser network watcher (ctrl+shift+Q in Firefox). Then simply login into your target website. You will see in the network watcher query list a POST query that performs the login action. So to allow your konnector to fetch user information you will have to mimic this request. The analyze of the network watcher will give you the target url for login and the required fields required. 
 Ex: For the Free website the login url is `https://subscribe.free.fr/login/login.pl` and the required fields are `pass` and `login`.
 
 With that information, you can now use the `request` library to send a POST request to the login page. Don't forget to activate the cookie jar. It's an option that makes `request` store session information.
 
-```coffeescript
-options =
-    method: 'POST'
-    jar: true
-    url: "https://subscribe.free.fr/login/login.pl"
-    form: 
-        pass: requiredFields.password
-        login: requiredFields.login
+```javascript
+options = {
+  method: 'POST',
+  jar: true,
+  url: "https://subscribe.free.fr/login/login.pl",
+  form: { 
+    pass: requiredFields.password,
+    login: requiredFields.login
+  }
+}
 
-request options, (err, res, body) ->
-     # Now we are logged in.
+request(options, function (err, res, body) {
+     // Now we are logged in.
+});
 ```
 
 Once you are logged in you can fetch the page on the behalf of the user and parse it to grab his data. You will use `request` to fetch the page and `cheerio` to get the content of the part that interests you. Once again you will have to connect with your browser first. With the Inspector (ctrl+shift+C), you will see which part of the id and classes of the html tag of which the content should be extracted.
 
-```coffeescript
+```javascript
 billsToSave = []
 url = "https://adsl.free.fr/liste-factures.pl"
-request.get url, (err, res, body) ->
+request.get(url, function (err, res, body) {
 
-    $ = cheerio.load body
-    $('.pane li.bill-line').each ->
-         amount = $('.amount').html()
-         amount = parseFloat(amount.replace ' Euros', '')
+  $ = cheerio.load(body);
+  $('.pane li.bill-line').each(function () {
+    var amount = $('.amount').html();
+    amount = parseFloat(amount.replace ' Euros', '');
 
-         month = $(this).find('.date')
-         date = moment month.html(), 'YYYYMM'
+    var month = $(this).find('.date');
+    var date = moment(month.html(), 'YYYYMM');
 
-         billsToSave.push new Bill
-             date: date
-             amount: amount
-             vendor: 'Free'
+    billsToSave.push({
+      date: date,
+      amount: amount,
+      vendor: 'Free'
+    });
+  });
+});
 ```
 
 Once you're done with the parsing, you can save the bill data to database.
@@ -252,18 +263,39 @@ var pass = requiredFields.password;
 client.setBasicAuth(username, pass);
 
 var path = "users";
-client.get path, (err, res, users) ->
-     console.log users  
+client.get(path, function (err, res, users) {
+   console.log(users);
+});
 ```
 
 #### Common layers
 
-Common layers can be required from the lib directory. They act a little bit differently than other layers. When you require them you import a function that will generate the layer that will be used. You 
+Many connectors do the same operation than others. That's why we created common layers that can be reused in several konnectors.
+
+Common layers can be required from the lib directory. They act a little bit differently than other layers. When you require them you import a function that will generate the layer that will be used. 
 
 ```javascript
 var filterExisting = require('../lib/filter_existing');
 var saveDataAndFile = require('../lib/save_data_and_file');
 var linkBankOperation = require('../lib/link_bank_operation');
+
+...
+
+  fetchOperation: [
+    logIn,
+    parsePage,
+    filterExisting(log, PhoneBill),
+    saveDataAndFile(log, PhoneBill, 'bouygues', ['facture']),
+    linkBankOperation({
+      log: log,
+      model: Bill,
+      identifier: 'bouyg',
+      minDateDelta: 4,
+      maxDateDelta: 20,
+      amountDelta: 0.1
+    })
+  ]
+
 ```
 
 **filterExisting**
