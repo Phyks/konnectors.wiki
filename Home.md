@@ -138,15 +138,17 @@ That way we can reuse operation layers between konnector and avoid to rewrite al
   ]
 ```
 
-`login`, `parsePage` and `saveData` are function that you need to write yourself. They will contain the action to perform to retrieve data and save them into the Cozy. Each function, considered as operation layers, must follow the same behavior:
+`login`, `parsePage` and `saveData` are functions that you need to write yourself. They will contain the action to perform to retrieve data and save them into the Cozy. Each function are considered as operation layers and must follow the same behavior:
 
 * It keeps the same signature with following arguments:
     * *requiredFields*: Values given by the user for each fileds listed in the description.
     * *entries*: Object to store information related to entries to store into the cozy. This object is passed through all operation layers.
     * *data*: Object to store raw information retrieved from the target website. This object is passed through all operation layers.
     * *next*: The function to call when it's time to call the next layer. 
+* The operation ends when the function next is called.
 
-Example of operation layer implentation:
+
+Example of operation layer implementation:
 
 ```javascript
 # login layer we log in and save the session cookie in the request library.
@@ -161,29 +163,32 @@ function logIn (requiredFields, entries, data, next) {
        }
      }
      request(options, function (err, res, body) {
-       data.body = body;
+       // Request stores session cookie in RAM. So now, we can request the website like we are logged in.
        next();
      });
 }
 
-# Parse page layer: we parse the page and store the result in the bills field.
-parsePage = (requiredFields, entries, data, next) ->
-    url = "https://adsl.free.fr/liste-factures.pl"
-    entries.fetched = []
-    request.get url, (err, res, body) ->
+# Parse page layer: we parse the page and store the result in the entries field.
 
-        $ = cheerio.load body
-        $('.pane li').each ->
-            amount = $($(this).find('strong').get(1)).html()
-            amount = parseFloat(amount.replace ' Euros', '')
-            month = $(this).find('.date')
-            date = moment month, 'YYYYMM'
+function parsePage (requiredFields, entries, data, next) {
+  url = "https://adsl.free.fr/liste-factures.pl";
+  entries.fetched = [];
+  request.get(url, function (err, res, body) {
+    $ = cheerio.load body
+    $('.pane li').each(function () {
+      var amount = $($(this).find('strong').get(1)).html();
+      amount = parseFloat(amount.replace ' Euros', '');
+      var month = $(this).find('.date');
+      var date = moment(month, 'YYYYMM');
 
-            entries.fetched.push new Bill
-                date: date
-                amount: amount
-                vendor: 'Free'
-            next()
+      entries.fetched.push(new Bill({
+        date: date
+        amount: amount
+        vendor: 'Free'
+      });
+      next();
+    });
+}
 ```
 
 
@@ -239,15 +244,15 @@ If the target vendor did his job well, it provides an API. This makes things sim
 
 Many APIs simply requires a basic authentification. Here is an example to connect on Github that will show you how to set auth and query a page with the Github API.
 
-```coffeescript
-client = requestJson.newClient 'https://api.github.com'
+```javascript
+var client = requestJson.newClient('https://api.github.com');
 
-username = requiredFields.login
-pass = requiredFields.password
-client.setBasicAuth username, pass
+var username = requiredFields.login;
+var pass = requiredFields.password;
+client.setBasicAuth(username, pass);
 
-path = "users/"
-client.get path, (err, res, userse) ->
+var path = "users";
+client.get path, (err, res, users) ->
      console.log users  
 ```
 
