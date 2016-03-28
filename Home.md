@@ -59,7 +59,7 @@ Example:
 var Bill = cozydb.getModel('Bill', {
     date: Date,
     vendor: String,
-    type: {type: String, default: 'Internet'},
+    type: {type: String, default: 'hosting'},
     amount: Number,
     fileId: String,
 });
