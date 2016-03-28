@@ -57,11 +57,11 @@ Example:
 // it's better if you use a pre-defined model.
 // Ex: var Bill = require('../models/bill');
 var Bill = cozydb.getModel('Bill', {
-    date: Date,
-    vendor: String,
-    type: {type: String, default: 'hosting'},
-    amount: Number,
-    fileId: String,
+  date: Date,
+  vendor: String,
+  type: {type: String, default: 'hosting'},
+  amount: Number,
+  fileId: String,
 });
 ```
 
@@ -70,16 +70,16 @@ Once you build an instance from data fetched on your target website/API, you hav
 
 ```javascript
 var bill = {
-    date: moment '01-02-2015',
-    vendor: 'Free',
-    amount: 20.0
+  date: moment '01-02-2015',
+  vendor: 'Free',
+  amount: 20.0
 };
 
 // It's just here as an example: the saveDataAndFile layer will automatically do this for you
 Bill.create(bill, function (err) {
-    if (!err) {
-        console.log('Bill created');
-    };
+  if (!err) {
+    console.log('Bill created');
+  };
 });
 ```
 
@@ -106,25 +106,24 @@ The connector description require to use the `base_konnector` module:
 
 ```javascript
 module.exports = require('../lib/base_konnector').createNew({
-    name: 'Digital Ocean',
-    vendorLink: 'https://www.digitalocean.com/',
+  name: 'Digital Ocean',
+  vendorLink: 'https://www.digitalocean.com/',
 
-    models: [Bill],
+  models: [Bill],
 
-    fields: {
-        login: 'text',
-        password: 'password',
-        folderPath: 'folder'
-    } 
+  fields: {
+    login: 'text',
+    password: 'password',
+    folderPath: 'folder'
+  } 
 
-    fetchOperations: [
-      // This part is described below.
-    ]
+  fetchOperations: [
+    // This part is described below.
+  ]
 });
 ```
 
 #### Fetching logic and Operation Layers
-
 
 We propose you an architecture for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as [Express middlewares](http://expressjs.com/guide/using-middleware.html). All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
 
@@ -153,28 +152,28 @@ Example of operation layer implementation:
 ```javascript
 // login layer we log in and save the session cookie in the request library.
 function logIn (requiredFields, entries, data, next) {
-    options = {
-       method: 'POST',
-       jar: true,
-       url: "https://subscribe.free.fr/login/login.pl",
-       form: {
-           pass: requiredFields.password,
-           login: requiredFields.login
-       }
-     }
-     request(options, function (err, res, body) {
-       // Request stores session cookie in RAM. So now, we can request 
-       // the website like we are logged in.
-       next();
-     });
+  var options = {
+    method: 'POST',
+    jar: true,
+    url: "https://subscribe.free.fr/login/login.pl",
+    form: {
+      pass: requiredFields.password,
+      login: requiredFields.login
+    }
+  }
+  request(options, function (err, res, body) {
+    // Request stores session cookie in RAM. So now, we can request 
+    // the website like we are logged in.
+    next();
+  });
 }
 
 // Parse page layer: we parse the page and store the result in the entries field.
 function parsePage (requiredFields, entries, data, next) {
-  url = "https://adsl.free.fr/liste-factures.pl";
+  var url = "https://adsl.free.fr/liste-factures.pl";
   entries.fetched = [];
   request.get(url, function (err, res, body) {
-    $ = cheerio.load body
+    var $ = cheerio.load body
     $('.pane li').each(function () {
       var amount = $($(this).find('strong').get(1)).html();
       amount = parseFloat(amount.replace ' Euros', '');
@@ -188,13 +187,14 @@ function parsePage (requiredFields, entries, data, next) {
       });
       next();
     });
+  });
 }
 
 // Save data to the Cozy.
 function saveData (requiredFields, entries, data, next) {
-    async.eachSeries(entries.fetched, function (bill, callback) {
-       Bill.create(bill, callback);
-    }, next);
+  async.eachSeries(entries.fetched, function (bill, callback) {
+     Bill.create(bill, callback);
+  }, next);
 }
 ```
 
@@ -208,7 +208,7 @@ Ex: For the Free website the login url is `https://subscribe.free.fr/login/login
 With that information, you can now use the `request` library to send a POST request to the login page. Don't forget to activate the cookie jar. It's an option that makes `request` store session information.
 
 ```javascript
-options = {
+var options = {
   method: 'POST',
   jar: true,
   url: "https://subscribe.free.fr/login/login.pl",
@@ -219,18 +219,18 @@ options = {
 }
 
 request(options, function (err, res, body) {
-     // Now we are logged in.
+  // Now we are logged in.
 });
 ```
 
 Once you are logged in you can fetch the page on the behalf of the user and parse it to grab his data. You will use `request` to fetch the page and `cheerio` to get the content of the part that interests you. Once again you will have to connect with your browser first. With the Inspector (ctrl+shift+C), you will see which part of the id and classes of the html tag of which the content should be extracted.
 
 ```javascript
-billsToSave = []
-url = "https://adsl.free.fr/liste-factures.pl"
+var billsToSave = []
+var url = "https://adsl.free.fr/liste-factures.pl"
 request.get(url, function (err, res, body) {
 
-  $ = cheerio.load(body);
+  var $ = cheerio.load(body);
   $('.pane li.bill-line').each(function () {
     var amount = $('.amount').html();
     amount = parseFloat(amount.replace ' Euros', '');
