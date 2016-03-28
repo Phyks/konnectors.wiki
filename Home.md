@@ -11,7 +11,7 @@ Fetched data are stored in your Cozy with the aim to be reused by other applicat
 Adding a konnector doesn't require to understand the full Cozy app architecture. You only need to be familiar with the asynchronous programming of Node.js. 
 
 All the logic will be contained in one file. To add your konnector, you have to add this file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). 
-Let's say you want to submit a Digital Ocean konnector, you will just need to add a `digital_ocean.coffee` file to that folder.
+Let's say you want to submit a Digital Ocean konnector, you will just need to add a `digital_ocean.js` file to that folder.
 
 Your file should follow a specific structure to work properly. 
 A konnector file is divided in 4 parts: 
@@ -31,12 +31,12 @@ Like in any Node.js module you have to declare your external dependencies at the
 
 Example:
 
-```coffeescript
-cozydb = require 'cozydb'
-moment = require 'moment'
-requestApi = require 'request-json'
-request = require 'request'
-cheerio = require 'cheerio'
+```javascript
+var cozydb = require('cozydb');
+var moment = require('moment');
+var requestApi = require('request-json');
+var request = require('request');
+var cheerio = require('cheerio');
 ```
 
 Dependencies listed above are the most commonly used. Here is why these libs are interesting for your konnector:
@@ -52,26 +52,28 @@ Dependencies listed above are the most commonly used. Here is why these libs are
 The second step is to describe the structure of the data you are going to store.
 
 Example:
-```coffeescript
-# NB: this model is written here as example. If you want to declare bills,
-# it's better if you use a pre-defined model.
-# Ex: Bill = require '../models/bill'
-Bill = cozydb.getModel 'Bill',    
-    date: Date
-    vendor: String
-    type: {type: String, default: 'Internet'}
-    amount: Number
-    fileId: String
+```javascript
+// NB: this model is written here as example. If you want to declare bills,
+// it's better if you use a pre-defined model.
+// Ex: var Bill = require('../models/bill');
+var Bill = cozydb.getModel('Bill', {
+    date: Date,
+    vendor: String,
+    type: {type: String, default: 'Internet'},
+    amount: Number,
+    fileId: String,
+});
 ```
 
 Here we declare a model through the `cozydb` module. You tell here which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
 Once you build an instance from data fetched on your target website/API, you have to create new model instances. Then you can save each model to store the data inside the Cozy. The best way for that is to use the `.create` at the class level.
 
 ```coffeescript
-bill = 
-    date: moment '01-02-2015'
-    vendor: 'Free'
+bill = {
+    date: moment '01-02-2015',
+    vendor: 'Free',
     amount: 20.0
+}
 
 # It's just here as an example: the saveDataAndFile layer will automatically do this for you
 Bill.create bill, (err) ->
