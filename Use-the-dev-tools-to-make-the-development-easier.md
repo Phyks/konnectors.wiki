@@ -19,8 +19,8 @@ coffee dev_tools.coffee
     -i, --import <connector>    Run import for given konnector.
     -k, --change <connector>    Change field values for given konnector.
     -f, --fields <fieldValues>  New value to set as fields.
-    -s, --show <model>          Show documents for given model.
-    -d, --delete <model>        Delete documents for given model.
+    -s, --show <docType>        Show documents for given model.
+    -d, --delete <docType>      Delete documents for given model.
     -c, --columns <columns>     Set column names for data table.
     -w, --widths <widths>       Set widths for data table columns.
 ```
