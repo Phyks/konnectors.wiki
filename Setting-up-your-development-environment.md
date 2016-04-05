@@ -63,7 +63,49 @@ npm install coffee-script -g
 
 ### Konnector Source
 
+Now get the konnectors source (it's recommended that you fork the repo first):
+
+```
+git clone git@github.com:cozy-labs/konnectors.git
+```
+
+Once you have the sources, install the dependencies:
+
+```
+cd konnectors
+npm install
+```
+
+You're now ready to write your konnector!
 
 ### Optional: Data Browser app
 
+The data browser is a nice app to visualize your data. You can grab it in another aside of Konnectors:
+
+Install it (dev mode): 
+```
+git clone https://github.com/doubleface/cozy-databrowser.git
+cd cozy-databrowser
+npm install
+```
+
+Then run it:
+```
+coffee server.coffee
+```
+
 ### Optional: Files app
+
+With the Files app, you will be able to check if your files (like for bill connectors) are properly saved.
+
+Install it (dev mode): 
+```
+git clone https://github.com/cozy/cozy-files.git
+cd cozy-files
+npm install
+```
+
+Then run it:
+```
+coffee server.coffee
+```
