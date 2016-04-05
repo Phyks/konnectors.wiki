@@ -1,0 +1,69 @@
+### Introduction
+
+Before starting to write your own connector, you need a proper development environment. The following elements are required:
+
+* Node.js >= 4.0;
+* The Cozy API, called Data System (to persist data);
+* Coffeescript (to run the dev tools);
+* The Konnectors sources.
+
+
+### Node.js 4
+
+To install Node.js 4.x, it's recommended to use your distribution package. If that's not the case, you can find it in the download section of the official website: https://nodejs.org/en/download/
+
+On Linux, the simplest solution is to download the sources and compile them:
+
+```
+wget https://nodejs.org/dist/v4.4.2/node-v4.4.2.tar.gz
+tar -xvzf node-v4.4.2.tar.gz
+cd node-v4.4.2
+./configure
+make
+sudo make install
+```
+
+Once every command succeeded, check that Node.js is properly installed by typing the following commands:
+
+```
+node -v
+npm -v
+```
+The output should be `node 4.x` and `npm 2.x`.
+
+### Data System (the Cozy API)
+
+The Data System will allow your application to store the imported data. Hence, you will be able to check that everything worked fine. Here we will use a development version. Please do not use it in production.
+
+So, first install it:
+
+```
+sudo npm install cozy-data-system-dev -g
+```
+
+Then run it:
+
+```
+cozy-data-system
+```
+
+Finally send a request to it. It will ensure that everything works fine:
+
+```
+curl http://localhost:9101
+```
+
+### Coffeescript runtime
+
+Coffeescript runtime will allow you to run the dev tools that will help you in making your connector.  For that simply install it with the following command:
+
+```
+npm install coffee-script -g
+```
+
+### Konnector Source
+
+
+### Optional: Data Browser app
+
+### Optional: Files app
