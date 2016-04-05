@@ -1,4 +1,4 @@
-### How to build your own Konnector
+### How to build your own connector
 
 #### Introduction
 
