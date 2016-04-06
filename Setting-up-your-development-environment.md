@@ -1,6 +1,6 @@
 ### Introduction
 
-Before starting to write your own connector, you need a proper development environment. The following elements are required:
+Can't wait to have your data automatically stored in your tools? You're in the right place! We are going to help you writing your own data conenctor. Before starting to write it, you need a proper development environment that requires the following elements:
 
 * Node.js >= 4.0;
 * The Cozy API, called Data System (to persist data);
