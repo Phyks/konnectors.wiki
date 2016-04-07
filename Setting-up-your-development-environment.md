@@ -44,7 +44,7 @@ sudo npm install cozy-data-system-dev -g
 Then run it:
 
 ```
-cozy-data-system
+cozy-data-system-dev
 ```
 
 Finally send a request to it. It will ensure that everything works fine:
