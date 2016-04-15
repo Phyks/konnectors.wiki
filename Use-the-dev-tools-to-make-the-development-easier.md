@@ -15,10 +15,11 @@ coffee dev_tools.coffee
   Options:
 
     -h, --help                  output usage information
-    -s, --status [connector]    Show given connector data
+    -a, --status [connector]    Show given connector data
     -i, --import <connector>    Run import for given konnector.
     -k, --change <connector>    Change field values for given konnector.
     -f, --fields <fieldValues>  New value to set as fields.
+    -n, --init                  Init connectors metadata.
     -s, --show <docType>        Show documents for given model.
     -d, --delete <docType>      Delete documents for given model.
     -c, --columns <columns>     Set column names for data table.
