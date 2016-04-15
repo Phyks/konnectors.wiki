@@ -4,6 +4,6 @@
 
 Examples:
 
-* [[Empty Konnector]](https://gist.github.com/frankrousseau/4dada7607d8c01c41bd10ca9553b8503)
-* [[Full Konnector]](https://gist.github.com/frankrousseau/55aea37f19e55084b1c165950ac8a972)
-* [[Dev tools usage]](https://gist.github.com/frankrousseau/e083c09535bfc4e8ba0df311ce619ad8)
+* [Empty Konnector](https://gist.github.com/frankrousseau/4dada7607d8c01c41bd10ca9553b8503)
+* [Full Konnector](https://gist.github.com/frankrousseau/55aea37f19e55084b1c165950ac8a972)
+* [Dev tools usage](https://gist.github.com/frankrousseau/e083c09535bfc4e8ba0df311ce619ad8)
