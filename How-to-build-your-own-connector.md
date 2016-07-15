@@ -346,7 +346,7 @@ It takes entries stored in the `fetched` field of the `entries` object. Then for
 The criterias to find a matching operation 
 are:
 
-* Operation label should contain the identifier given in parameter.
+* Operation label should contain one of the identifiers given in parameter.
 * The date should be between (bill date - dateDelta) and (bill date + dateDelta). Where dateDelta is given as a parameter and is in days.
 * The amount should be between (bill amount - amountDelta) and (bill amount + amountDelta). Where amountDelta is given as a parameter.
 
@@ -354,7 +354,7 @@ are:
 
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
 * `model`: a model object to check for.
-* `identifier`: a string to look for in the operation label (case insensitive: the layer will automatically set it to lowercase).
+* `identifier`: a string or an array of strings to look for in the operation label (case insensitive: the layer will automatically set it to lowercase).
 * `dateDelta`: the number of days allowed between the bank operation date and the bill date  (15 by default). 
 * `amountDelta`: the difference between the bank operation amount and the bill amount (useful when the currency is not the same) (0 by default).
 
