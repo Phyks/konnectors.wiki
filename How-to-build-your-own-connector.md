@@ -357,6 +357,7 @@ are:
 * `identifier`: a string or an array of strings to look for in the operation label (case insensitive: the layer will automatically set it to lowercase).
 * `dateDelta`: the number of days allowed between the bank operation date and the bill date  (15 by default). 
 * `amountDelta`: the difference between the bank operation amount and the bill amount (useful when the currency is not the same) (0 by default).
+* `isRefund`: boolean telling if the operation is a refund or not. By default, it is `false`. Allows to match only operations with positive amount if set to `true`.
 
 *Usage*
 
