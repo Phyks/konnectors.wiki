@@ -160,7 +160,7 @@ function logIn (requiredFields, entries, data, next) {
       pass: requiredFields.password,
       login: requiredFields.login
     }
-  }
+  };
   request(options, function (err, res, body) {
     // Request stores session cookie in RAM. So now, we can request 
     // the website like we are logged in.
@@ -173,10 +173,10 @@ function parsePage (requiredFields, entries, data, next) {
   var url = "https://adsl.free.fr/liste-factures.pl";
   entries.fetched = [];
   request.get(url, function (err, res, body) {
-    var $ = cheerio.load body
+    var $ = cheerio.load(body);
     $('.pane li').each(function () {
       var amount = $($(this).find('strong').get(1)).html();
-      amount = parseFloat(amount.replace ' Euros', '');
+      amount = parseFloat(amount.replace(' Euros', ''));
       var month = $(this).find('.date');
       var date = moment(month, 'YYYYMM');
 
@@ -216,7 +216,7 @@ var options = {
     pass: requiredFields.password,
     login: requiredFields.login
   }
-}
+};
 
 request(options, function (err, res, body) {
   // Now we are logged in.
@@ -226,14 +226,14 @@ request(options, function (err, res, body) {
 Once you are logged in you can fetch the page on the behalf of the user and parse it to grab his data. You will use `request` to fetch the page and `cheerio` to get the content of the part that interests you. Once again you will have to connect with your browser first. With the Inspector (ctrl+shift+C), you will see which part of the id and classes of the html tag of which the content should be extracted.
 
 ```javascript
-var billsToSave = []
-var url = "https://adsl.free.fr/liste-factures.pl"
+var billsToSave = [];
+var url = "https://adsl.free.fr/liste-factures.pl";
 request.get(url, function (err, res, body) {
 
   var $ = cheerio.load(body);
   $('.pane li.bill-line').each(function () {
     var amount = $('.amount').html();
-    amount = parseFloat(amount.replace ' Euros', '');
+    amount = parseFloat(amount.replace(' Euros', ''));
 
     var month = $(this).find('.date');
     var date = moment(month.html(), 'YYYYMM');
