@@ -256,7 +256,7 @@ If the target vendor did his job well, it provides an API. This makes things sim
 Many APIs simply requires a basic authentification. Here is an example to connect on Github that will show you how to set auth and query a page with the Github API.
 
 ```javascript
-var client = requestJson.newClient('https://api.github.com');
+var client = requestJson.createClient('https://api.github.com');
 
 var username = requiredFields.login;
 var pass = requiredFields.password;
