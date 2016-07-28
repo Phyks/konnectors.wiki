@@ -41,8 +41,8 @@ var cheerio = require('cheerio');
 
 Dependencies listed above are the most commonly used. Here is why these libs are interesting for your konnector:
 
-* [cozydb](https://www.npmjs.com/package/americano-cozy) will allow you to declare your data models. It's mandatory.
-* With [moment](http://momentjs.com/) you will manage date easily.
+* [cozydb](https://www.npmjs.com/package/americano-cozy) will allow you to declare your data models.
+* With [moment](http://momentjs.com/) you will manage date easily. Mandatory.
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
 * [request-json](https://www.npmjs.com/package/request-json) is a tool to query JSON-based API.
 * [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downloaded html page like if you were using Jquery.
@@ -57,7 +57,7 @@ Example:
 // it's better if you use a pre-defined model.
 // Ex: var Bill = require('../models/bill');
 var Bill = cozydb.getModel('Bill', {
-  date: Date,
+  date: moment, //an instanceof moment
   vendor: String,
   type: {type: String, default: 'hosting'},
   amount: Number,
@@ -70,7 +70,7 @@ Once you build an instance from data fetched on your target website/API, you hav
 
 ```javascript
 var bill = {
-  date: moment '01-02-2015',
+  date: moment('01-02-2015').toString(), //a string that can be parse with Date.parse
   vendor: 'Free',
   amount: 20.0
 };
