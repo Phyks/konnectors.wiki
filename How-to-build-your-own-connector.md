@@ -89,7 +89,7 @@ Bill.create(bill, function (err) {
 The application needs a description for your Konnector. This description is composed of:
 
 * **name**: the displayed name of the Konnector.
-* **vendorLink**: the website of the vendor related to the konnector.
+* **vendorLink**: the website of the vendor related to the konnector. A link to the website is displayed to the user so that he can check he is providing the good credentials.
 * **models**: List of models used by the konnector (we just link previously declared models to the konnector).
 * **fields**: the list of field proposed to the user. That way the user can give required data to allow Konnector to connect to the target website/API on the user behalf.
 * **fetchOperations**: List of operations to perform to fetch data on the target website.
