@@ -49,7 +49,7 @@ The easiest way to test and run your konnectors is to use the [cozy development 
 Once you have your development VM up and running, you can proceed. Remember to start again the VM (`cozy-dev vm:start` before coming back to work on Konnectors).
 
 
-### Konnector Source
+### Konnectors Source
 
 Now get the Konnectors source (it's recommended that you fork the repo first and clone your fork):
 
