@@ -2,14 +2,14 @@
 
 To run the dev tool just launch the `dev_tools.coffee` script with the Coffeescript runtime:
 
-```
+```bash
 coffee dev_tools.coffee
 ```
 
 
 ##### Usage
 
-```
+```bash
   Usage: dev_tools.coffee [options]
 
   Options:
