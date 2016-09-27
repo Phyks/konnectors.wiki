@@ -45,7 +45,7 @@ npm install coffee-script -g
 
 ### Cozy-dev
 
-The easiest way to test and run your konnectors is to use the [cozy development environment](https://docs.cozy.io/en/hack/getting-started/setup-environment.html).
+The easiest way to test and run your konnectors is to use the [cozy development environment](https://dev.cozy.io/#set-up-the-development-environment).
 
 Once you have your development VM up and running, you can proceed. Remember to start again the VM (`cozy-dev vm:start` before coming back to work on Konnectors).
 
