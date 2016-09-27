@@ -1,4 +1,4 @@
-When your konnector is complete, we guess that you would like to propose it to the whole community. Fortunately, the process is simple. Follow the steps below to see your connector listed in the application:
+When your connector is complete, we guess that you would like to propose it to the whole community. Fortunately, the process is simple. Follow the steps below to see your connector listed in the application:
 
 * Fork the official repository.
 * Push the code of your connector on the forked version of the repository.
