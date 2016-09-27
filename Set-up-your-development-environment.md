@@ -10,7 +10,7 @@ Can't wait to have your data automatically stored in your tools? You're in the r
 
 ### Node.js 4
 
-To install Node.js 4.x, it's recommended to use your distribution package. If that's not the case, you can find it in the download section of the official website: https://nodejs.org/en/download/.
+To install Node.js 4.x, it's **recommended** to use your **distribution package**. If that's not the case, you can find it in the download section of the official website: https://nodejs.org/en/download/.
 
 On Linux, if not using your distribution package, the simplest solution is to download the sources and compile them:
 
@@ -23,7 +23,7 @@ make
 sudo make install
 ```
 
-Once every command succeeded, check that Node.js is properly installed by typing the following commands:
+To check that Node.js is properly installed, type the following commands:
 
 ```
 node -v
@@ -34,13 +34,14 @@ The output should be `node 4.x` and `npm 2.x`.
 
 ### Coffeescript runtime
 
-Coffeescript runtime will allow you to run the dev tools that will help you in making your connector.  For that simply install it with the following command:
+Coffeescript runtime will allow you to run the dev tools that will help you in making your connector. 
+
+For that simply install it with your distribution packages or the following command:
 
 ```
 npm install coffee-script -g
 ```
 
-Note: You can also install coffee-script using your distribution packages.
 
 ### Cozy-dev
 
