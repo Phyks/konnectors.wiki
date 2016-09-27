@@ -2,17 +2,17 @@
 
 Can't wait to have your data automatically stored in your tools? You're in the right place! We are going to help you writing your own data connector. Before starting to write it, you need a proper development environment that requires the following elements:
 
-* [Node.js](#nodejs-4) >= 4.0;
-* [The Cozy API](#data-system-the-cozy-api), called Data System (to persist data);
-* [Coffeescript](#coffeescript-runtime) (to run the dev tools);
-* The Konnectors sources.
+* [Node.js](#nodejs-4) >= 4.0
+* [The Cozy API](#data-system-the-cozy-api), called Data System (to persist data)
+* [Coffeescript](#coffeescript-runtime) (to run the dev tools)
+* [The Konnectors sources](#konnector-source)
 
 
 ### Node.js 4
 
-To install Node.js 4.x, it's recommended to use your distribution package. If that's not the case, you can find it in the download section of the official website: https://nodejs.org/en/download/
+To install Node.js 4.x, it's recommended to use your distribution package. If that's not the case, you can find it in the download section of the official website: https://nodejs.org/en/download/.
 
-On Linux, the simplest solution is to download the sources and compile them:
+On Linux, if not using your distribution package, the simplest solution is to download the sources and compile them:
 
 ```
 wget https://nodejs.org/dist/v4.4.2/node-v4.4.2.tar.gz
@@ -61,12 +61,14 @@ Coffeescript runtime will allow you to run the dev tools that will help you in m
 npm install coffee-script -g
 ```
 
+Note: You can also install coffee-script using your distribution packages.
+
 ### Konnector Source
 
-Now get the konnectors source (it's recommended that you fork the repo first):
+Now get the Konnectors source (it's recommended that you fork the repo first and clone your fork):
 
 ```
-git clone git@github.com:cozy-labs/konnectors.git
+git clone https://github.com/cozy-labs/konnectors
 ```
 
 Once you have the sources, install the dependencies:
@@ -76,7 +78,7 @@ cd konnectors
 npm install
 ```
 
-You're now ready to write your konnector!
+You're now ready to write your first konnector!
 
 ### Optional: Data Browser app
 
