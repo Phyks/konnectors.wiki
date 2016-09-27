@@ -13,9 +13,8 @@ In this guide, we will consider the example of a Digital Ocean konnector, and wa
 First, you will need to add a `digital_ocean.js` file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). Your file should follow a specific structure to work properly. A typical connector file is divided in 4 parts:
 
 1. dependency declaration
-2. data description (models)
-3. connector description 
-4. fetching logic. 
+2. connector description 
+3. fetching logic. 
 
 Let us detail more in depth what should be put in each part.
 
@@ -40,42 +39,6 @@ Dependencies listed above are the most commonly used. You sould crosscheck with 
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
 * [request-json](https://www.npmjs.com/package/request-json) is a tool to query JSON-based API.
 * [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downloaded html page (scrap the webpage) like if you were using jQuery.
-
-##### Data description (models)
-
-The second step is to describe the structure of the data you are going to store.
-
-Example:
-```javascript
-// NB: this model is written here as example. If you want to declare bills,
-// it's better if you use a pre-defined model.
-// Ex: var Bill = require('../models/bill');
-var Bill = cozydb.getModel('Bill', {
-  date: moment, //an instanceof moment
-  vendor: String,
-  type: {type: String, default: 'hosting'},
-  amount: Number,
-  fileId: String,
-});
-```
-
-Here we declare a model through the `cozydb` module. You tell here which field can be found on any instance of this model. For every field, we give a type and sometimes additional information (like the default value).
-Once you build an instance from data fetched on your target website/API, you have to create new model instances. Then you can save each model to store the data inside the Cozy. The best way for that is to use the `.create` at the class level.
-
-```javascript
-var bill = {
-  date: moment('01-02-2015').toString(), //a string that can be parse with Date.parse
-  vendor: 'Free',
-  amount: 20.0
-};
-
-// It's just here as an example: the saveDataAndFile layer will automatically do this for you
-Bill.create(bill, function (err) {
-  if (!err) {
-    console.log('Bill created');
-  };
-});
-```
 
 
 ##### Konnector description
