@@ -1,49 +1,45 @@
 #### Introduction
 
-First, let's explain what a Konnector is. It's a piece of software to fetch your data from a vendor website or API. It's useful when you want to retrieve information like your sleep activity, your phone bills or your last tweets.
-
-[List of currently available data types](https://github.com/cozy-labs/konnectors/wiki/List-of-currently-available-data-types)
+First, let's explain what a Konnector is. It's a piece of software to fetch some data from a vendor website or API. It's useful when you want to retrieve information like your sleep activity, your phone bills or your last tweets.
 
 Fetched data are stored in your Cozy with the aim to be reused by other applications. Data are stored as records in the database. Data provided as PDF files (like bills) can be downloaded too. They will appear in your Files application like any file.
 
-Adding a konnector doesn't require to understand the full Cozy app architecture. You only need to be familiar with the asynchronous programming of Node.js. 
+Adding a connector doesn't require to understand the full Cozy app architecture. You only need to be familiar with the asynchronous programming of Node.js.
 
-All the logic will be contained in one file. To add your konnector, you have to add this file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). 
-Let's say you want to submit a Digital Ocean konnector, you will just need to add a `digital_ocean.js` file to that folder.
+All the logic will be contained in one file. To add your connector, you have to add this file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors).
 
-Your file should follow a specific structure to work properly. 
-A konnector file is divided in 4 parts: 
+In this guide, we will consider the example of a Digital Ocean konnector, and walk you through the steps to get it working. Of course, you will most likely write a connector for another site :)
 
-* dependency declaration
-* data description (models)
-* konnector description 
-* fetching logic. 
+First, you will need to add a `digital_ocean.js` file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). Your file should follow a specific structure to work properly. A typical connector file is divided in 4 parts:
 
-In the following we'll explain you what to put in this four parts.
+1. dependency declaration
+2. data description (models)
+3. connector description 
+4. fetching logic. 
+
+Let us detail more in depth what should be put in each part.
 
 #### File Structure
 
 ##### Dependencies
 
-Like in any Node.js module you have to declare your external dependencies at the beginning. For that simply use the require function. 
+Like in any Node.js module you have to declare your external dependencies at the beginning. For that, simply use the require function. 
 
 Example:
 
 ```javascript
-var cozydb = require('cozydb');
 var moment = require('moment');
 var requestApi = require('request-json');
 var request = require('request');
 var cheerio = require('cheerio');
 ```
 
-Dependencies listed above are the most commonly used. Here is why these libs are interesting for your konnector:
+Dependencies listed above are the most commonly used. You sould crosscheck with your needs and import only libraries you need. Here is why these libs might be interesting for your connector:
 
-* [cozydb](https://www.npmjs.com/package/americano-cozy) will allow you to declare your data models.
-* With [moment](http://momentjs.com/) you will manage date easily. Mandatory.
+* [moment](http://momentjs.com/) will ease date management.
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
 * [request-json](https://www.npmjs.com/package/request-json) is a tool to query JSON-based API.
-* [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downloaded html page like if you were using Jquery.
+* [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downloaded html page (scrap the webpage) like if you were using jQuery.
 
 ##### Data description (models)
 
