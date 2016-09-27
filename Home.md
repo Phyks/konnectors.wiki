@@ -10,4 +10,3 @@
 
 * [[Empty connector snippet]]
 * [[Full connector snippet]]
-* [Dev tools usage](https://gist.github.com/frankrousseau/e083c09535bfc4e8ba0df311ce619ad8)
