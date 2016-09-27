@@ -2,8 +2,8 @@
 
 Can't wait to have your data automatically stored in your tools? You're in the right place! We are going to help you writing your own data connector. Before starting to write it, you need a proper development environment that requires the following elements:
 
-* Node.js >= 4.0;
-* The Cozy API, called Data System (to persist data);
+* [Node.js](#nodejs-4) >= 4.0;
+* [The Cozy API](#data-system-the-cozy-api), called Data System (to persist data);
 * Coffeescript (to run the dev tools);
 * The Konnectors sources.
 
