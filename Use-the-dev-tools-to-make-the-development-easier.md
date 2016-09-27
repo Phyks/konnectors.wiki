@@ -9,7 +9,7 @@ coffee dev_tools.coffee
 
 ##### Usage
 
-```bash
+```
   Usage: dev_tools.coffee [options]
 
   Options:
