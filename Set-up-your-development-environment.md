@@ -6,6 +6,8 @@ Can't wait to have your data automatically stored in your tools? You're in the r
 * [The Cozy API](#data-system-the-cozy-api), called Data System (to persist data)
 * [Coffeescript](#coffeescript-runtime) (to run the dev tools)
 * [The Konnectors sources](#konnector-source)
+* (Optional) [Data Browser app](#optional-data-browser-app)
+* (Optional) [Files app](#optional-files-app)
 
 
 ### Node.js 4
