@@ -4,7 +4,7 @@ Can't wait to have your data automatically stored in your tools? You're in the r
 
 * [Node.js](#nodejs-4) >= 4.0;
 * [The Cozy API](#data-system-the-cozy-api), called Data System (to persist data);
-* Coffeescript (to run the dev tools);
+* [Coffeescript](#coffeescript-runtime) (to run the dev tools);
 * The Konnectors sources.
 
 
