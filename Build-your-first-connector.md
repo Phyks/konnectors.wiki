@@ -112,7 +112,7 @@ function logIn (requiredFields, entries, data, next) {
   var options = {
     method: 'POST',
     jar: true,
-    url: "https://subscribe.free.fr/login/login.pl",
+    url: 'https://subscribe.free.fr/login/login.pl',
     form: {
       pass: requiredFields.password,
       login: requiredFields.login
@@ -127,7 +127,7 @@ function logIn (requiredFields, entries, data, next) {
 
 // Parse page layer: we parse the page and store the result in the entries field.
 function parsePage (requiredFields, entries, data, next) {
-  var url = "https://adsl.free.fr/liste-factures.pl";
+  var url = 'https://adsl.free.fr/liste-factures.pl';
   entries.fetched = [];
   request.get(url, function (err, res, body) {
     var $ = cheerio.load(body);
@@ -168,7 +168,7 @@ With that information, you can now use the `request` library to send a POST requ
 var options = {
   method: 'POST',
   jar: true,
-  url: "https://subscribe.free.fr/login/login.pl",
+  url: 'https://subscribe.free.fr/login/login.pl',
   form: { 
     pass: requiredFields.password,
     login: requiredFields.login
@@ -184,7 +184,7 @@ Once you are logged in you can fetch the page on the behalf of the user and pars
 
 ```javascript
 var billsToSave = [];
-var url = "https://adsl.free.fr/liste-factures.pl";
+var url = 'https://adsl.free.fr/liste-factures.pl';
 request.get(url, function (err, res, body) {
 
   var $ = cheerio.load(body);
@@ -219,7 +219,7 @@ var username = requiredFields.login;
 var pass = requiredFields.password;
 client.setBasicAuth(username, pass);
 
-var path = "users";
+var path = 'users';
 client.get(path, function (err, res, users) {
    console.log(users);
 });
