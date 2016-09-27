@@ -12,10 +12,10 @@ var Bill = require('../models/bill');
 
 
 var connector = module.exports = baseKonnector.createNew({
-  name: "Do",
+  name: 'Do',
   fields: {
-    login: "text",
-    password: "password"
+    login: 'text',
+    password: 'password'
   },
   models: [Bill],
   fetchOperations: [
@@ -30,19 +30,19 @@ function logIn(requiredFields, bills, data, next) {
   var logInOptions = {
     method: 'GET',
     jar: true,
-    url: "https://cloud.digitalocean.com/login"
+    url: 'https://cloud.digitalocean.com/login'
   };
 
   request(logInOptions, function(err, res, body) {
     if (err) return next(err);
 
     var $ = cheerio.load(body);
-    var token = $("input[name=authenticity_token]").val();
+    var token = $('input[name=authenticity_token]').val();
 
     var signInOptions = {
       method: 'POST',
       jar: true,
-      url: "https://cloud.digitalocean.com/sessions",
+      url: 'https://cloud.digitalocean.com/sessions',
       form: {
         'user[email]': requiredFields.login,
         'user[password]': requiredFields.password,
@@ -63,7 +63,7 @@ function logIn(requiredFields, bills, data, next) {
         var billOptions = {
           method: 'GET',
           jar: true,
-          url: "https://cloud.digitalocean.com/settings/billing"
+          url: 'https://cloud.digitalocean.com/settings/billing'
         };
         request(billOptions, function(err, res, body) {
           if (err) {
@@ -109,10 +109,10 @@ function parsePage(requiredFields, bills, data, next) {
     }
   });
   if (bills.fetched.length === 0) {
-    connector.logger.error("No bills retrieved");
+    connector.logger.error('No bills retrieved');
     next('no bills retrieved');
   } else {
-    connector.logger.info("Bill parsed: " + bills.fetched.length + " found");
+    connector.logger.info('Bill parsed: ' + bills.fetched.length + ' found');
     next();
   }
 };
