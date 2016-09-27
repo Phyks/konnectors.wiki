@@ -46,7 +46,7 @@ Note: You can also install coffee-script using your distribution packages.
 
 The easiest way to test and run your konnectors is to use the [cozy development environment](https://docs.cozy.io/en/hack/getting-started/setup-environment.html).
 
-Once you have your development VM up and running, you can proceed.
+Once you have your development VM up and running, you can proceed. Remember to start again the VM (`cozy-dev vm:start` before coming back to work on Konnectors).
 
 
 ### Konnector Source
