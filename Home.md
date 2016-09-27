@@ -9,5 +9,5 @@
 ## Code snippets
 
 * [[Empty connector snippet]]
-* [Full connector](https://gist.github.com/frankrousseau/55aea37f19e55084b1c165950ac8a972)
+* [[Full connector snippet]]
 * [Dev tools usage](https://gist.github.com/frankrousseau/e083c09535bfc4e8ba0df311ce619ad8)
