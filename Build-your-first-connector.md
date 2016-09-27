@@ -1,5 +1,3 @@
-### How to build your own connector
-
 #### Introduction
 
 First, let's explain what a Konnector is. It's a piece of software to fetch your data from a vendor website or API. It's useful when you want to retrieve information like your sleep activity, your phone bills or your last tweets.
