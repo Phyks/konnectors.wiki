@@ -1,9 +1,12 @@
-* [[Setting up your development environment]]
-* [[How to build your own connector]]
-* [[Use the dev tools to make the development easier]]
-* [[How to propose your connector]]
+## Steps to write a new konnector
 
-Code snippets:
+1. [[Set up your development environment]]
+2. [[Build your own connector]]
+3. [[Use the dev tools to make the development easier]]
+4. [[Propose your connector]]
+
+
+## Code snippets
 
 * [Empty Konnector](https://gist.github.com/frankrousseau/4dada7607d8c01c41bd10ca9553b8503)
 * [Full Konnector](https://gist.github.com/frankrousseau/55aea37f19e55084b1c165950ac8a972)
