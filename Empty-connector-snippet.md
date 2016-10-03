@@ -7,12 +7,15 @@ var Bill = require('../models/bill');
 
 
 var connector = module.exports = baseKonnector.createNew({
-  name: 'Do',
+  name: 'My Awesome Connector',
+  vendorLink: 'http://example.com',
+
   fields: {
     login: 'text',
     password: 'password',
     folderPath: 'folder'
   },
+
   models: [Bill],
   fetchOperations: [
   ]
