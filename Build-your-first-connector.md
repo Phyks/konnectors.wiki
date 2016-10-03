@@ -111,7 +111,7 @@ const myLayer = function (requiredFields, billInfos, data, next) {
 }
 ```
 
- _Layers_ are useful as they can be shared between connectors and avoid a lot of code duplication. Typically, in this simple example
+ _Layers_ are useful as they can be shared between connectors and avoid a lot of code duplication (it may be unclear at the moment, but will most likely make sense after you read [this section](#common-layers)). Typically, in this simple example
 ```javascript
   fetchOperations: [
     logIn,
