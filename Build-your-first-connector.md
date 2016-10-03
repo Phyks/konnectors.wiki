@@ -10,7 +10,7 @@ All the logic will be contained in one file. To add your connector, you have to 
 
 In this guide, we will consider the example of a Digital Ocean konnector, and walk you through the steps to get it working. Of course, you will most likely write a connector for another site :)
 
-First, you will need to add a `digital_ocean.js` file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). Your file should follow a specific structure to work properly. A typical connector file is divided in 4 parts:
+First, you will need to add a `digital_ocean.js` file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). Your file should follow a specific structure to work properly. A typical connector file is divided in 3 parts:
 
 1. dependency declaration
 2. connector description 
@@ -35,7 +35,7 @@ var cheerio = require('cheerio');
 
 Dependencies listed above are the most commonly used. You sould crosscheck with your needs and import only libraries you need. Here is why these libs might be interesting for your connector:
 
-* [moment](http://momentjs.com/) will ease date management.
+* [moment](http://momentjs.com/) will ease date management a lot.
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
 * [request-json](https://www.npmjs.com/package/request-json) is a tool to query JSON-based API.
 * [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downloaded html page (scrap the webpage) like if you were using jQuery.
@@ -45,28 +45,33 @@ Dependencies listed above are the most commonly used. You sould crosscheck with 
 
 The application needs a description for your Konnector. This description is composed of:
 
-* **name**: the displayed name of the Konnector.
-* **vendorLink**: the website of the vendor related to the konnector. A link to the website is displayed to the user so that he can check he is providing the good credentials.
-* **models**: List of models used by the konnector (we just link previously declared models to the konnector).
-* **fields**: the list of field proposed to the user. That way the user can give required data to allow Konnector to connect to the target website/API on the user behalf.
-* **fetchOperations**: List of operations to perform to fetch data on the target website.
+<dl>
+    <dt>name<dt>
+    <dd>the displayed name of the Konnector</dd>
 
-*List of available fields*
+    <dt>vendorLink</dt>
+    <dd>the website of the vendor related to the konnector. A link to the website is displayed to the user so that he can check he is providing the good credentials. This link is just displayed for info and not used at all for any fetching operation</dd>
 
-* *text*: simple text field.
-* *password*: hidden text field.
-* *folderPath*: a selection box to chose a folder from the file application (required to save downloaded files).
+    <dt>models</dt>
+    <dd>list of models used by the konnector (we just link previously declared models to the konnector)</dd>
 
-*Example*
+    <dt>fields</dt>
+    <dd>map of fields offered to the user for configuration of this connector (see below for a detailed list of available fields types)</dd>
 
-The connector description require to use the `base_konnector` module:
+    <dt>fetchOperations</dt>
+    <dd>list of operations to perform to fetch data on the target website</dd>
+</dl>
+
+In our example DigitalOcean connector, the base description would be:
 
 ```javascript
 module.exports = require('../lib/base_konnector').createNew({
   name: 'Digital Ocean',
   vendorLink: 'https://www.digitalocean.com/',
 
-  models: [Bill],
+  models: [
+    Bill
+  ],
 
   fields: {
     login: 'text',
@@ -75,12 +80,26 @@ module.exports = require('../lib/base_konnector').createNew({
   } 
 
   fetchOperations: [
-    // This part is described below.
+    // We will complete this part in the next section
   ]
 });
 ```
 
-#### Fetching logic and Operation Layers
+###### List of available field types
+
+<dl>
+    <dt>text</dt>
+    <dd>simple plain text field</dd>
+
+    <dt>password</dt>
+    <dd>hidden text field</dd>
+
+    <dt>folder</dt>
+    <dd>selection box to chose a folder from the file application (required to save downloaded files)</dd>
+</dl>
+
+
+##### Fetching logic and Operation Layers
 
 We propose you an architecture for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as [Express middlewares](http://expressjs.com/guide/using-middleware.html). All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
 
