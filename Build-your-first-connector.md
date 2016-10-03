@@ -1,4 +1,4 @@
-#### Introduction
+## Introduction
 
 First, let's explain what a Konnector is. It's a piece of software to fetch some data from a vendor website or API. It's useful when you want to retrieve information like your sleep activity, your phone bills or your last tweets.
 
@@ -18,9 +18,9 @@ First, you will need to add a `digital_ocean.js` file to the [Konnectors folder]
 
 Let us detail more in depth what should be put in each part.
 
-#### File Structure
+## File Structure
 
-##### Dependencies
+### Dependencies
 
 Like in any Node.js module you have to declare your external dependencies at the beginning. For that, simply use the require function. 
 
