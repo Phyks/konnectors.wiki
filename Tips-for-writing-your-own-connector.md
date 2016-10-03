@@ -1,4 +1,8 @@
-**TODO** Models, how to add an icon, errors and logger, slugs, Firefox networking tool.
+**TODO** errors and logger, slugs, Firefox networking tool.
+
+## Models
+
+**TODO**
 
 #### Scrap a webpage
 
