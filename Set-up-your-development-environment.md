@@ -65,4 +65,4 @@ cd konnectors
 npm install
 ```
 
-You're now ready to write your first konnector!
+You're now ready to [write your first konnector](Build your first connector)!
