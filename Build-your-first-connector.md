@@ -18,32 +18,30 @@ First, you will need to add a `digital_ocean.js` file to the [Konnectors folder]
 
 Let us detail more in depth what should be put in each part.
 
-## File Structure
-
-### Dependencies
+## Dependencies
 
 Like in any Node.js module you have to declare your external dependencies at the beginning. For that, simply use the require function. 
 
-Example:
+Typically, for our DigitalOcean connector, we will use:
 
 ```javascript
-var moment = require('moment');
-var requestApi = require('request-json');
-var request = require('request');
-var cheerio = require('cheerio');
+const baseKonnector = require('../lib/base_konnector');
+const moment = require('moment');
+const request = require('request');
+const cheerio = require('cheerio');
 ```
 
-Dependencies listed above are the most commonly used. You sould crosscheck with your needs and import only libraries you need. Here is why these libs might be interesting for your connector:
+`baseKonnector` is the base declaration of a konnector, which you should extend. It is mandatory. The other dependencies listed above are the most commonly used. You sould crosscheck with your needs and import only libraries you need. Here is why these libs might be interesting for your connector:
 
 * [moment](http://momentjs.com/) will ease date management a lot.
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
-* [request-json](https://www.npmjs.com/package/request-json) is a tool to query JSON-based API.
 * [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downloaded html page (scrap the webpage) like if you were using jQuery.
 
+*Note*: There is also a [request-json](https://www.npmjs.com/package/request-json) library available which can be used as a drop-in replacement for `request` to ease a lot the communication with a JSON API.
 
-##### Konnector description
+## Konnector definition
 
-The application needs a description for your Konnector. This description is composed of:
+The application needs a definition for your Konnector, composed of:
 
 <dl>
     <dt>name<dt>
@@ -59,20 +57,22 @@ The application needs a description for your Konnector. This description is comp
     <dd>map of fields offered to the user for configuration of this connector (see below for a detailed list of available fields types)</dd>
 
     <dt>fetchOperations</dt>
-    <dd>list of operations to perform to fetch data on the target website</dd>
+    <dd>list of operations to perform in order to fetch data on the target website</dd>
 </dl>
 
 In our example DigitalOcean connector, the base description would be:
 
 ```javascript
-module.exports = require('../lib/base_konnector').createNew({
+module.exports = baseKonnector.createNew({
+  // Basic information on the connector
   name: 'Digital Ocean',
   vendorLink: 'https://www.digitalocean.com/',
 
   models: [
-    Bill
+    Bill  // Our connector will only fetch Bills
   ],
 
+  // Required fields for our connector
   fields: {
     login: 'text',
     password: 'password',
@@ -80,13 +80,14 @@ module.exports = require('../lib/base_konnector').createNew({
   } 
 
   fetchOperations: [
-    // We will complete this part in the next section
+    // We will complete this part at the end of the next section
   ]
 });
 ```
 
-###### List of available field types
+#### List of available field types
 
+Here is a list of all the available fields type for your connector:
 <dl>
     <dt>text</dt>
     <dd>simple plain text field</dd>
@@ -99,12 +100,18 @@ module.exports = require('../lib/base_konnector').createNew({
 </dl>
 
 
-##### Fetching logic and Operation Layers
+### Fetching logic and _layers_
 
-We propose you an architecture for your konnectors. It's based on layers. Layers are operations that will lead to the fetching and storage of the data. They work the same way as [Express middlewares](http://expressjs.com/guide/using-middleware.html). All layers share the same parameter. They change that parameters to communicate each other. The execution order matters. Every layer will add new thing to the parameters and allow the next ones to perform their own operation based on the added information.
+Konnectors uses an architecture based on _layers_ to perform the fetching operations. _Layers_ work the same way as [Express middlewares](http://expressjs.com/guide/using-middleware.html) and they will perform all the fetching, parsing and storing operations.
 
-That way we can reuse operation layers between konnector and avoid to rewrite always the same thing. See in the following example. Our konnector will create a fetcher object that will run operation layers described before. Each layer is a simple function. Only the logIn and the parsePage layer are specific to the current Konnector. All others are already written and can be used in other konnectors.
+The parameters and storing data structures are passed from one _layer_ to the next one. Each _layer_ will push new data in these data structures, so the execution order matters. Each _layer_ is a function with a special signature:
+```javascript
+const myLayer = function (requiredFields, billInfos, data, next) {
+  // We will discuss the arguments and what to put here in a few paragraphs
+}
+```
 
+ _Layers_ are useful as they can be shared between connectors and avoid a lot of code duplication. Typically, in this simple example
 ```javascript
   fetchOperations: [
     logIn,
@@ -112,19 +119,26 @@ That way we can reuse operation layers between konnector and avoid to rewrite al
     saveData
   ]
 ```
+our connector will create a fetcher object that will run the three operation layers (`logIn`, `parsePage` and `saveData`) in this given order. They are the only thing specific to your connector that you should write and everything else is shared with other connectors. These three functions will perform the necessary steps to retrieve data and save them into the Cozy:
+* `logIn` will log us in the Digital Ocean website.
+* `parsePage` will scrap the pages from Digital Ocean, to extract bills.
+* `saveData` will save the found bills into our Cozy.
 
-`login`, `parsePage` and `saveData` are functions that you need to write yourself. They will contain the action to perform to retrieve data and save them into the Cozy. Each function are considered as operation layers and must follow the same behavior:
+Each operational layer is a function that should have a predefined signature, with the following arguments:
+<dl>
+<dt>requiredFields</dt>
+<dd>Values given by the user for each field listed in the description</dd>	    
+<dt>entries</dt>
+<dd>Object to store information related to entries to store into the cozy. This object is passed through all operation layers.</dd>		    
+<dt>data</dt>
+<dd>Object to store raw information retrieved from the target website. This object is passed through all operation layers.</dd>
+<dt>next</dt>
+<dd>The function to call when it's time to call the next layer. The operation ends when this function is called.</dd>
+</dl>
 
-* It keeps the same signature with following arguments:
-    * *requiredFields*: Values given by the user for each fileds listed in the description.
-    * *entries*: Object to store information related to entries to store into the cozy. This object is passed through all operation layers.
-    * *data*: Object to store raw information retrieved from the target website. This object is passed through all operation layers.
-    * *next*: The function to call when it's time to call the next layer. 
-* The operation ends when the function next is called.
 
-
-Example of operation layer implementation:
-
+Here is a typical implementation of the operational layers for our Digital Ocean connector:
+**TODO**
 ```javascript
 // login layer we log in and save the session cookie in the request library.
 function logIn (requiredFields, entries, data, next) {
@@ -174,92 +188,27 @@ function saveData (requiredFields, entries, data, next) {
 }
 ```
 
-#### Scrap a webpage
-
-Now that you understand better how the konnector architecture works, we'll explain better the basics of web scrapping.
-
-The first step is to login like if you were the user. For that you must go to the target login page and activate your browser network watcher (ctrl+shift+Q in Firefox). Then simply login into your target website. You will see in the network watcher query list a POST query that performs the login action. So to allow your konnector to fetch user information you will have to mimic this request. The analyze of the network watcher will give you the target url for login and the required fields required. 
-Ex: For the Free website the login url is `https://subscribe.free.fr/login/login.pl` and the required fields are `pass` and `login`.
-
-With that information, you can now use the `request` library to send a POST request to the login page. Don't forget to activate the cookie jar. It's an option that makes `request` store session information.
-
-```javascript
-var options = {
-  method: 'POST',
-  jar: true,
-  url: 'https://subscribe.free.fr/login/login.pl',
-  form: { 
-    pass: requiredFields.password,
-    login: requiredFields.login
-  }
-};
-
-request(options, function (err, res, body) {
-  // Now we are logged in.
-});
-```
-
-Once you are logged in you can fetch the page on the behalf of the user and parse it to grab his data. You will use `request` to fetch the page and `cheerio` to get the content of the part that interests you. Once again you will have to connect with your browser first. With the Inspector (ctrl+shift+C), you will see which part of the id and classes of the html tag of which the content should be extracted.
-
-```javascript
-var billsToSave = [];
-var url = 'https://adsl.free.fr/liste-factures.pl';
-request.get(url, function (err, res, body) {
-
-  var $ = cheerio.load(body);
-  $('.pane li.bill-line').each(function () {
-    var amount = $('.amount').html();
-    amount = parseFloat(amount.replace(' Euros', ''));
-
-    var month = $(this).find('.date');
-    var date = moment(month.html(), 'YYYYMM');
-
-    billsToSave.push({
-      date: date,
-      amount: amount,
-      vendor: 'Free'
-    });
-  });
-});
-```
-
-Once you're done with the parsing, you can save the bill data to database.
-
-#### Request an API
-
-If the target vendor did his job well, it provides an API. This makes things simpler to fetch the user data. Now you need to refer to the vendor API documentation to see what you could do. Most of API are JSON-based. For this job we recommend the use of `request-json` which is better to request APIs than `request`.
-
-Many APIs simply requires a basic authentification. Here is an example to connect on Github that will show you how to set auth and query a page with the Github API.
-
-```javascript
-var client = requestJson.createClient('https://api.github.com');
-
-var username = requiredFields.login;
-var pass = requiredFields.password;
-client.setBasicAuth(username, pass);
-
-var path = 'users';
-client.get(path, function (err, res, users) {
-   console.log(users);
-});
-```
+For more information on the scraping of a webpage, how to query a JSON API, etc, please have a look at the [[Tips for writing your own connector]] wiki page.
 
 #### Common layers
 
-Many connectors do the same operation than others. That's why we created common layers that can be reused in several konnectors.
+Many operations are common to most of the connectors. That's why we created common layers that can be reused in several connectors.
 
-Common layers can be required from the lib directory. They act a little bit differently than other layers. When you require them you import a function that will generate the layer that will be used. 
+Common layers can be required from the [`lib`](https://github.com/cozy-labs/konnectors/tree/master/server/lib) directory. They act a little bit differently than other layers. When you require them you import a function that will generate the layer that will be used. 
 
 ```javascript
-var filterExisting = require('../lib/filter_existing');
-var saveDataAndFile = require('../lib/save_data_and_file');
-var linkBankOperation = require('../lib/link_bank_operation');
+const filterExisting = require('../lib/filter_existing');
+const saveDataAndFile = require('../lib/save_data_and_file');
+const linkBankOperation = require('../lib/link_bank_operation');
 
-...
+// ...
 
+module.exports = baseKonnector.createNew({
+  // ...
   fetchOperation: [
     logIn,
     parsePage,
+    // Read ahead for a description of these common layers
     filterExisting(log, PhoneBill),
     saveDataAndFile(log, PhoneBill, 'bouygues', ['facture']),
     linkBankOperation({
@@ -271,62 +220,64 @@ var linkBankOperation = require('../lib/link_bank_operation');
       amountDelta: 0.1
     })
   ]
-
+});
 ```
 
-**filterExisting**
+Here is a complete list of available common layers.
 
-*Action*
+##### **filterExisting**
+
+##### Action
 
 It requires that the `entries` object has a `fetched` attribute which is an array of fetched data to save. It will build a `filtered` field which will be an array of data that will contain only data that are not currently stored in the database. It checks for data existence through the data attribute.
 
-*Parameters*
+###### Parameters
 
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
 * `model`: a model object to check for.
 
-*Usage*
+*Example*
 
 ```javascript
-filterExisting(log, Bill)
+filterExisting(log, Bill)  // Filter entries to keep only Bill objects
 ```
 
-**saveDataAndFile**
+##### **saveDataAndFile**
 
-*Action*
+###### Action
 
-This layer will persist data as a Cozy document for each entries listed in the `filtered` field of the entries object. If a `pdfurl` field is set on the entry object. The pdf is downloaded and a file is created for the File application.
+This layer will persist data as a Cozy document for each entries listed in the `filtered` field of the entries object. If a `pdfurl` field is set on the entry object. The file is downloaded and stored in the File application.
 
-*Parameters*
+*Note*: `pdfUrl` can point to any file, not necessarily a PDF file. The name comes from legacy code and has not been updated.
+
+###### Parameters
 
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
 * `model`: a model object used to save data.
 * `suffix`: added to filename. This allows you to omit the "vendor" property on your bill object.
 * `tags`: to apply to created files
 
-*Usage*
+####### Example
 
 ```javascript
+// Save Github bills with a github suffix and a bill tag
 saveDataAndFile(log, Bill, 'github', ['bill']))
 ```
 
-**linkBankOperation**
+##### linkBankOperation
 
+###### Action
+**TODO**
 
-*Action*
+This layer is **specific** to **bill** data. It takes entries stored in the `fetched` field of the `entries` object. Then for each entry it will look for an operation that could match this entry. Once found, it attaches a binary to the bank operation. It's the same binary that is attached to the corresponding file object. 
 
-This layer makes sense only for bill data.
-
-It takes entries stored in the `fetched` field of the `entries` object. Then for each entry it will look for an operation that could match this entry. Once found, it attachs a binary to the bank operation. It's the same binary that is attached to the corresponding file object. 
-
-The criterias to find a matching operation 
-are:
+The criterias to find a matching operation are:
 
 * Operation label should contain one of the identifiers given in parameter.
 * The date should be between (bill date - dateDelta) and (bill date + dateDelta). Where dateDelta is given as a parameter and is in days.
 * The amount should be between (bill amount - amountDelta) and (bill amount + amountDelta). Where amountDelta is given as a parameter.
 
-*Parameters*
+###### Parameters
 
 * `log`: a `printit` logger. See the [printit documentation](https://github.com/cozy/printit#it-began-with-a-consolelog) for details
 * `model`: a model object to check for.
@@ -335,7 +286,7 @@ are:
 * `amountDelta`: the difference between the bank operation amount and the bill amount (useful when the currency is not the same) (0 by default).
 * `isRefund`: boolean telling if the operation is a refund or not. By default, it is `false`. Allows to match only operations with positive amount if set to `true`.
 
-*Usage*
+###### Usage
 
 ```javascript
 linkBankOperation({
