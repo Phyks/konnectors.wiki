@@ -297,3 +297,6 @@ linkBankOperation({
     amountDelta: 5
 })
 ```
+
+
+Please go on with the advanced [tips for writing your own connector](Tips for writing your own connector).
