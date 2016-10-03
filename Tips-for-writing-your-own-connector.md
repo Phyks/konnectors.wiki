@@ -1,3 +1,5 @@
+**TODO** Models, how to add an icon, errors and logger, slugs, Firefox networking tool.
+
 #### Scrap a webpage
 
 Now that you understand better how the konnector architecture works, we'll explain better the basics of web scrapping.
