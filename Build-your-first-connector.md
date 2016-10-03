@@ -8,9 +8,9 @@ Adding a connector doesn't require to understand the full Cozy app architecture.
 
 All the logic will be contained in one file. To add your connector, you have to add this file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors).
 
-In this guide, we will consider the example of a Digital Ocean konnector, and walk you through the steps to get it working. Of course, you will most likely write a connector for another site :)
+In this guide, we will walk you through the steps to get your first connector to fetch Bills from a fictitious website "MyAwesomeWebsite".
 
-First, you will need to add a `digital_ocean.js` file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). Your file should follow a specific structure to work properly. A typical connector file is divided in 3 parts:
+First, you will need to add a `myawesomewebsite.js` file to the [Konnectors folder](https://github.com/cozy-labs/konnectors/tree/master/server/konnectors). Your file should follow a specific structure to work properly. A typical connector file is divided in 3 parts:
 
 1. dependency declaration
 2. connector description 
@@ -22,10 +22,11 @@ Let us detail more in depth what should be put in each part.
 
 Like in any Node.js module you have to declare your external dependencies at the beginning. For that, simply use the require function. 
 
-Typically, for our DigitalOcean connector, we will use:
+Typically, for our example connector, we will use:
 
 ```javascript
 const baseKonnector = require('../lib/base_konnector');
+const async = require('async');
 const moment = require('moment');
 const request = require('request');
 const cheerio = require('cheerio');
@@ -33,6 +34,7 @@ const cheerio = require('cheerio');
 
 `baseKonnector` is the base declaration of a konnector, which you should extend. It is mandatory. The other dependencies listed above are the most commonly used. You sould crosscheck with your needs and import only libraries you need. Here is why these libs might be interesting for your connector:
 
+* [async](https://github.com/caolan/async) to run some operations asynchronously.
 * [moment](http://momentjs.com/) will ease date management a lot.
 * [request](https://www.npmjs.com/package/request) is great to fetch webpages you will need to scrap.
 * [cheerio](https://www.npmjs.com/package/cheerio) will allow you to select elements from a downloaded html page (scrap the webpage) like if you were using jQuery.
@@ -62,13 +64,13 @@ The application needs a definition for your Konnector, composed of:
     <dd>list of operations to perform in order to fetch data on the target website</dd>
 </dl>
 
-In our example DigitalOcean connector, the base description would be:
+In our example connector, the base description would be:
 
 ```javascript
 module.exports = baseKonnector.createNew({
   // Basic information on the connector
-  name: 'Digital Ocean',
-  vendorLink: 'https://www.digitalocean.com/',
+  name: 'My Awesome Website',
+  vendorLink: 'https://www.example.com/',
 
   models: [
     Bill  // Our connector will only fetch Bills
@@ -122,8 +124,8 @@ const myLayer = function (requiredFields, billInfos, data, next) {
   ]
 ```
 our connector will create a fetcher object that will run the three operation layers (`logIn`, `parsePage` and `saveData`) in this given order. They are the only thing specific to your connector that you should write and everything else is shared with other connectors. These three functions will perform the necessary steps to retrieve data and save them into the Cozy:
-* `logIn` will log us in the Digital Ocean website.
-* `parsePage` will scrap the pages from Digital Ocean, to extract bills.
+* `logIn` will log us on the website the connector is using.
+* `parsePage` will scrap the page, to extract bills.
 * `saveData` will save the found bills into our Cozy.
 
 Each operational layer is a function that should have a predefined signature, with the following arguments:
@@ -139,52 +141,74 @@ Each operational layer is a function that should have a predefined signature, wi
 </dl>
 
 
-Here is a typical implementation of the operational layers for our Digital Ocean connector:
-**TODO**
+Here is a typical implementation of the operational layers for our example connector:
 ```javascript
-// login layer we log in and save the session cookie in the request library.
+/**
+  * Login layer
+  * 
+  * This layer will perform the log in and save the session cookie in the request library, to stay logged in in further requests.
+  */
 function logIn (requiredFields, entries, data, next) {
-  var options = {
+  // Define request call options
+  const options = {
     method: 'POST',
-    jar: true,
-    url: 'https://subscribe.free.fr/login/login.pl',
-    form: {
-      pass: requiredFields.password,
-      login: requiredFields.login
+    jar: true,  // Jar is true to store the session cookies in request library
+    url: 'https://example.com/login/',  // The login page
+    form: {  // The POST data to send to perform login
+      login: requiredFields.login,
+      password: requiredFields.password,
     }
   };
+  
+  // Run the query
   request(options, function (err, res, body) {
     // Request stores session cookie in RAM. So now, we can request 
     // the website like we are logged in.
-    next();
+    // Typically, we should check that login was successful here,
+    // but for this simple example, we will skip it and assume
+    // everything went well
+    next();  // Call next layer
   });
 }
 
-// Parse page layer: we parse the page and store the result in the entries field.
+/**
+  * Page parsing layer
+  * 
+  * This layer will parse the bill page and store the result in the entries field.
+  */
 function parsePage (requiredFields, entries, data, next) {
-  var url = 'https://adsl.free.fr/liste-factures.pl';
-  entries.fetched = [];
+  const url = 'https://example.com/bills/';  // The page which lists the bills
+  
+  entries.fetched = [];  // This will store the fetched bills
+  
+  // Do the query
   request.get(url, function (err, res, body) {
-    var $ = cheerio.load(body);
+    // Now, let us parse the results
+    // For more information on this, see the next page of this guide
+    let $ = cheerio.load(body);
     $('.pane li').each(function () {
-      var amount = $($(this).find('strong').get(1)).html();
-      amount = parseFloat(amount.replace(' Euros', ''));
-      var month = $(this).find('.date');
-      var date = moment(month, 'YYYYMM');
+      let amount = parseFloat($(this).find('.amount'));
+      var date = moment($(this).find('.date'), 'YYYYMM');
 
+      // Push fetched entry
       entries.fetched.push({
-        date: date
-        amount: amount
-        vendor: 'Free'
+        date: date,
+        amount: amount,
+        vendor: 'MyAwesomeWebsite',
       });
-      next();
+      
+      next();  // Call next layer
     });
   });
 }
 
-// Save data to the Cozy.
+/**
+  * Save data to the Cozy layer
+  */
 function saveData (requiredFields, entries, data, next) {
+  // Handle all the fetched entries asynchronously
   async.eachSeries(entries.fetched, function (bill, callback) {
+     // Create a bill for every fetched entry
      Bill.create(bill, callback);
   }, next);
 }
