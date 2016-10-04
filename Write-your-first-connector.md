@@ -55,7 +55,7 @@ The application needs a definition for your Konnector, composed of:
     <dd>the website of the vendor related to the konnector. A link to the website is displayed to the user so that he can check he is providing the good credentials. This link is just displayed for info and not used at all for any fetching operation</dd>
 
     <dt>models</dt>
-    <dd>list of models used by the konnector (we just link previously declared models to the konnector). For more information about models, head over to [this section](Tips-for-writing-your-own-connector#models).</dd>
+    <dd>list of models used by the konnector (we just link previously declared models to the konnector). For more information about models, head over to [the Cozy developper doc](https://dev.cozy.io/#main-document-types).</dd>
 
     <dt>fields</dt>
     <dd>map of fields offered to the user for configuration of this connector (see below for a detailed list of available fields types)</dd>
