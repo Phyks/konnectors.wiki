@@ -1,8 +1,8 @@
-**TODO** errors and logger, Firefox networking tool.
-
 ## Fetching data in your connector
 
 ### Scrap a webpage
+
+**TODO** Firefox networking tool, sites mobiles, apps
 
 Now that you understand better how the konnector architecture works, we'll explain better the basics of web scrapping.
 
@@ -71,3 +71,8 @@ client.get(path, function (err, res, users) {
    console.log(users);
 });
 ```
+
+
+## Managing errors in your connector
+
+** TODO **
