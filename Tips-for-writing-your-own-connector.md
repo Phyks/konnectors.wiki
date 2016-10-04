@@ -1,7 +1,8 @@
 **TODO** errors and logger, Firefox networking tool.
 
+## Fetching data in your connector
 
-## Scrap a webpage
+### Scrap a webpage
 
 Now that you understand better how the konnector architecture works, we'll explain better the basics of web scrapping.
 
@@ -52,7 +53,7 @@ request.get(url, function (err, res, body) {
 
 Once you're done with the parsing, you can save the bill data to database.
 
-## Request an API
+### Request an API
 
 If the target vendor did his job well, it provides an API. This makes things simpler to fetch the user data. Now you need to refer to the vendor API documentation to see what you could do. Most of API are JSON-based. For this job we recommend the use of `request-json` which is better to request APIs than `request`.
 
