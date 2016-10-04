@@ -1,4 +1,4 @@
-**TODO** errors and logger, slugs, Firefox networking tool.
+**TODO** errors and logger, Firefox networking tool.
 
 
 ## Scrap a webpage
