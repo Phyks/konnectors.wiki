@@ -1,5 +1,9 @@
 ## Fetching data in your connector
 
+### How to find the best place to find data
+
+**TODO**
+
 ### Scrap a webpage
 
 **TODO** Firefox networking tool, sites mobiles, apps
