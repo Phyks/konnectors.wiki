@@ -229,15 +229,15 @@ const linkBankOperation = require('../lib/link_bank_operation');
 
 // ...
 
-module.exports = baseKonnector.createNew({
+const myKonnector = baseKonnector.createNew({
   // ...
   fetchOperation: [
     logIn,
     parsePage,
     // Read ahead for a description of these common layers
-    filterExisting(log, PhoneBill),
-    saveDataAndFile(log, PhoneBill, 'bouygues', ['facture']),
-    linkBankOperation({
+    // TODO filterExisting(log, PhoneBill),
+    // TODO saveDataAndFile(log, PhoneBill, 'bouygues', ['facture']),
+    // TODO linkBankOperation({
       log: log,
       model: Bill,
       identifier: 'bouyg',
@@ -247,6 +247,8 @@ module.exports = baseKonnector.createNew({
     })
   ]
 });
+
+module.exports = myKonnector;
 ```
 
 Here is a complete list of available common layers.
