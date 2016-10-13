@@ -2,11 +2,13 @@
 
 ### How to find the best place to find data
 
-**TODO**
+> ⚠️ This section is still being written
 
 ### Scrap a webpage
 
-**TODO** Firefox networking tool, sites mobiles, apps
+> ⚠️ This section is still being written
+> 
+> * Firefox networking tool, sites mobiles, apps
 
 Now that you understand better how the konnector architecture works, we'll explain better the basics of web scrapping.
 
@@ -79,4 +81,4 @@ client.get(path, function (err, res, users) {
 
 ## Managing errors in your connector
 
-** TODO **
+> ⚠️ This section is still being written
