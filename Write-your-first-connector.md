@@ -44,7 +44,8 @@ const cheerio = require('cheerio');
 ## Konnector definition
 
 > ⚠️ This section is still being written
-> how to add an icon? Should be fixed after https://github.com/cozy-labs/konnectors/issues/400.
+> 
+> * how to add an icon? Should be fixed after https://github.com/cozy-labs/konnectors/issues/400.
 
 The application needs a definition for your Konnector, composed of:
 
