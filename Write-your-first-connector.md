@@ -297,7 +297,8 @@ saveDataAndFile(log, Bill, 'github', ['bill']))
 ##### linkBankOperation
 
 ###### Action
-**TODO**
+
+> ⚠️ This section is still being written
 
 This layer is **specific** to **bill** data. It takes entries stored in the `fetched` field of the `entries` object. Then for each entry it will look for an operation that could match this entry. Once found, it attaches a binary to the bank operation. It's the same binary that is attached to the corresponding file object. 
 
